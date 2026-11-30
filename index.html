@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<title>Nosso Fim de Semana</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: convite em coluna única, linha do tempo com horários à esquerda */
+:root{
+  --bg:#fbf6f7; --card:#ffffff; --fg:#2b1d22; --muted:#7a6168;
+  --accent:#c2415d; --soft:#f6dde3; --line:#ecd9de;
+  --display:"Fraunces",Georgia,serif; --body:"Nunito Sans",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#1c1417; --card:#271c20; --fg:#f5e9ec; --muted:#bba3a9; --accent:#ef7b95; --soft:#3a2229; --line:#3d2b31; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#1c1417; --card:#271c20; --fg:#f5e9ec; --muted:#bba3a9; --accent:#ef7b95; --soft:#3a2229; --line:#3d2b31; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding-block:48px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:36px}
+header{text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:12px;font-weight:700;color:var(--accent)}
+h1{font-family:var(--display);font-size:clamp(36px,8vw,56px);line-height:1.05;margin:0;text-wrap:balance}
+h1 em{color:var(--accent)}
+header p{color:var(--muted);margin:0;max-width:46ch}
+.day h2{font-family:var(--display);font-size:26px;margin:0 0 14px;display:flex;align-items:baseline;gap:10px}
+.day h2 small{font-family:var(--body);font-size:13px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.1em}
+.tl{display:flex;flex-direction:column;border-left:2px solid var(--soft);margin-left:6px}
+.item{display:grid;grid-template-columns:70px 1fr;gap:14px;padding:0 0 22px 18px;position:relative}
+.item>div{min-width:0}
+.item::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.item.secret::before{background:var(--bg);border:2px dashed var(--accent)}
+.time{font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;padding-top:2px}
+.item h3{margin:0;font-size:17px}
+.item p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.secret h3{font-family:var(--display);font-style:italic;font-weight:500;color:var(--accent)}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:10px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);min-width:0}
+.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.opt.on{border-color:var(--accent);background:var(--soft)}
+.opt .letter{font-family:var(--display);font-size:22px;color:var(--accent);line-height:1}
+.opt small{color:var(--muted);font-size:14px}
+.opt a{color:var(--accent);font-size:14px;font-weight:700}
+.chosen{color:var(--accent)!important;font-weight:700}
+.send{background:var(--soft);border-radius:14px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
+.send b{font-family:var(--display);font-size:18px}
+.wa{display:inline-block;padding:12px 20px;border-radius:99px;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none;font-size:15px}
+.wa[aria-disabled="true"]{opacity:.45;pointer-events:none}
+.wa:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.mapa h2{font-family:var(--display);font-size:26px;margin:0 0 12px}
+.mapbox{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+#gmap{display:block;border:0;height:420px;width:100%}
+#map{height:420px;width:100%;background:#1b1b1f}
+
+.mapbox{position:relative;border-radius:16px}
+.mapsheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:500;background:rgba(24,22,26,.94);color:#f3eef0;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.mapsheet small{font-size:11px;letter-spacing:.12em;color:#b9aeb3;font-weight:700}
+.mapsheet b{font-size:16px}
+.mcards{display:flex;gap:10px;overflow-x:auto;margin-top:8px}
+.mcard{flex:0 0 auto;display:flex;gap:10px;align-items:center;background:#2a262b;border-radius:10px;padding:8px 12px;min-width:170px}
+.mcard.off{opacity:.4}
+.mcard div{display:flex;flex-direction:column}
+.mcard small{letter-spacing:0;font-weight:600;color:#b9aeb3}
+.mcard b{font-size:14px}
+.mcard .num{width:48px!important;height:48px!important;border-radius:8px!important;position:relative}
+.mcard .num .badge{right:-6px;top:-6px}
+.mcard .num:not(:has(img)) .badge{position:static;background:none;box-shadow:none;font-size:15px}
+.mcard .num,.pin{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;color:#1a1012;font-weight:800;font-size:13px;flex:none}
+.pin{width:46px;height:46px;border-radius:12px;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);position:relative;overflow:visible}
+.pin.on{border-color:#c2415d}
+.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.badge{position:absolute;right:-8px;top:-8px;width:20px;height:20px;border-radius:50%;background:#fff;color:#1a1012;font-size:11px;font-weight:800;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.pin:not(:has(img)) .badge{position:static;width:auto;height:auto;background:none;box-shadow:none;font-size:15px}
+.pin.on{background:#c2415d;color:#fff}
+.pin.off{opacity:.35}
+.mapbox{overflow:hidden!important}
+.leaflet-container{font-family:var(--body)}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{all:unset;cursor:pointer;padding:8px 16px;border-radius:99px;border:2px solid var(--line);font-weight:700;font-size:14px;color:var(--fg)}
+.tab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.maplegend{margin:10px 0 0;font-size:15px;color:var(--muted);text-align:center}
+.maplinks{margin:6px 0 0;font-size:15px;text-align:center}
+.maplinks a{color:var(--accent);font-weight:700}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-align:center;font-size:15px}
+.note b{display:block;font-family:var(--display);font-size:18px;margin-bottom:2px}
+footer{text-align:center;font-family:var(--display);font-style:italic;color:var(--muted)}
+</style>
+
+</head><body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">5 e 6 de dezembro</div>
+  <h1>Um ano de <em>nós</em></h1>
+  <p>Separei nosso fim de semana pra comemorar. Algumas coisas quem escolhe é você.</p>
+</header>
+
+<section class="day">
+  <h2>Sábado <small>dia 5</small></h2>
+  <div class="tl">
+    <div class="item"><div class="time">tarde</div><div><h3>Eu na reunião</h3><p>Trabalho rapidinho e depois sou todo seu.</p></div></div>
+    <div class="item"><div class="time">20h</div><div><h3>Jantar a dois</h3><p>Você escolhe: A ou B?</p>
+      <div class="pick" data-g="jantar">
+        <button type="button" class="opt" id="jA" data-v="A" data-n="Patrona Cucina"><span class="letter">A</span><b>Patrona Cucina</b><small>Italiano pequeno e aconchegante, com o chef cozinhando na hora.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJZ_Fh7ZNezpQRYf7WplI2da8" target="_blank" rel="noopener">Ver no mapa</a></button>
+        <button type="button" class="opt" id="jB" data-v="B" data-n="Merci Brasserie"><span class="letter">B</span><b>Merci Brasserie</b><small>Bistrô francês na Vila Anália, clima mais especial.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ3-MsdL1fzpQR2T2hsJGu_O4" target="_blank" rel="noopener">Ver no mapa</a></button>
+      </div>
+      <p class="chosen" data-out="jantar" hidden></p>
+    </div></div>
+  </div>
+</section>
+
+<section class="day">
+  <h2>Domingo <small>dia 6 · um ano</small></h2>
+  <div class="tl">
+    <div class="item"><div class="time">—</div><div><h3>Seu ensaio</h3><p>Eu te levo e te busco.</p></div></div>
+    <div class="item"><div class="time">tarde</div><div><h3>Parque CERET</h3><p>Uma volta ao ar livre e um piquenique, só nós dois.</p></div></div>
+    <div class="item"><div class="time">tarde</div><div><h3>Nossa aventura</h3><p>Escolhe o que a gente vai fazer juntos:</p>
+      <div class="pick" data-g="atividade">
+        <button type="button" class="opt" id="aA" data-v="A" data-n="Escalada na República dos Macacos"><span class="letter">A</span><b>Escalada</b><small>República dos Macacos, no Belenzinho. Uns 10 min do parque.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ98ft4EZfzpQRE9V08_SOUrc" target="_blank" rel="noopener">Ver no mapa</a></button>
+        <button type="button" class="opt" id="aB" data-v="B" data-n="Trampolim no Altitude Park"><span class="letter">B</span><b>Trampolim</b><small>Altitude Park, colado no CERET. Vamos a pé.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ88GMGStczpQRgQxxfdAh4wI" target="_blank" rel="noopener">Ver no mapa</a></button>
+      </div>
+      <p class="chosen" data-out="atividade" hidden></p>
+    </div></div>
+  </div>
+</section>
+
+<section class="mapa">
+  <h2>Onde fica tudo</h2>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" id="tab1" data-d="1" role="tab">Sábado</button>
+    <button type="button" class="tab" id="tab2" data-d="2" role="tab">Domingo</button>
+  </div>
+  <div class="mapbox"><div id="map"></div><div class="mapsheet"><small>ROTEIRO</small><b id="mapday"></b><div class="mcards" id="mapcards"></div></div></div>
+  <p class="maplegend" id="maplegend"></p>
+  <p class="maplinks" id="maplinks"></p>
+</section>
+
+<div class="send">
+  <b>Escolheu tudo?</b>
+  <a class="wa" id="wa" href="#" target="_blank" rel="noopener" aria-disabled="true">Me contar pelo WhatsApp</a>
+</div>
+
+<div class="note"><b>O que levar</b>Roupa confortável e tênis pro domingo, e uma roupa bonita pro jantar de sábado.</div>
+
+<footer>Feliz um ano, meu amor ♥</footer>
+</div>
+
+<script>
+const picks={};let saved={};
+const P={
+ jA:{ll:[-23.5481092,-46.5686333],n:'Patrona Cucina'},
+ jB:{ll:[-23.5535496,-46.5637913],n:'Merci Brasserie'},
+ C:{ll:[-23.5564545,-46.5599255],n:'Parque CERET'},
+ aA:{ll:[-23.548861,-46.5915672],n:'Escalada',m:'driving',t:'~10 min de carro'},
+ aB:{ll:[-23.5622936,-46.5560529],n:'Trampolim',m:'walking',t:'a pé, ~5 min'}};
+let day=1,map=null,layer=null,reqId=0;
+const T={jA:'20:00',jB:'20:00',C:'13:00',aA:'15:00',aB:'15:00'};
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function photo(k){return '<img class="ph" src="fotos/'+k+'.jpg" alt="" onerror="this.remove()">';}
+function pin(p,num,state,k){const off=state==='off';
+ return L.marker(p.ll,{icon:L.divIcon({className:'',iconSize:[46,46],iconAnchor:[23,23],
+  html:'<div class="pin'+(off?' off':'')+(state==='on'?' on':'')+'">'+photo(k)+'<span class="badge">'+num+'</span></div>'})});}
+function route(from,to,mode,id){
+ const prof=mode==='walking'?'foot':'driving';
+ const url='https://router.project-osrm.org/route/v1/'+prof+'/'+from[1]+','+from[0]+';'+to[1]+','+to[0]+'?overview=full&geometries=geojson';
+ fetch(url).then(r=>r.json()).then(d=>{if(id!==reqId||!d.routes||!d.routes[0])return;
+  const c=d.routes[0].geometry.coordinates.map(x=>[x[1],x[0]]);
+  L.polyline(c,{color:'#1a1012',weight:9,opacity:.5}).addTo(layer);
+  L.polyline(c,{color:'#4d8bf5',weight:5}).addTo(layer);
+ }).catch(()=>{if(id!==reqId)return;L.polyline([from,to],{color:'#4d8bf5',weight:4,dashArray:'8 8'}).addTo(layer);});}
+function cards(list){document.getElementById('mapcards').innerHTML=list.map(c=>
+ '<div class="mcard'+(c.off?' off':'')+'"><span class="num">'+photo(c.k)+'<span class="badge">'+c.num+'</span></span><div><small>'+c.t+'</small><b>'+esc(c.n)+'</b></div></div>').join('');}
+function drawMap(){
+ document.querySelectorAll('.tab').forEach(t=>{const on=+t.dataset.d===day;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
+ const leg=document.getElementById('maplegend'),lk=document.getElementById('maplinks');
+ document.getElementById('mapday').textContent=day===1?'Sábado: jantar a dois':'Domingo: parque e aventura';
+ if(!window.L){leg.textContent='Não consegui carregar o mapa. Confere a internet.';return;}
+ if(!map){map=L.map('map',{scrollWheelZoom:false});
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);}
+ if(layer)layer.remove();layer=L.layerGroup().addTo(map);const pts=[];const id=++reqId;
+ if(day===1){const v=picks.jantar;const list=[];
+  ['A','B'].forEach(k=>{const p=P['j'+k];const st=!v?'idle':(v===k?'on':'off');pin(p,k,st,'j'+k).addTo(layer);pts.push(p.ll);list.push({k:'j'+k,num:k,n:p.n,t:T['j'+k],off:st==='off'});});
+  cards(list);
+  if(v){const p=P['j'+v];leg.textContent='Sábado à noite: jantar no '+p.n+'.';lk.innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+p.ll.join(',')+'">Abrir '+esc(p.n)+' no Google Maps</a>';}
+  else{leg.textContent='Escolhe o jantar lá em cima e o mapa mostra onde fica.';lk.textContent='';}
+ }else{const v=picks.atividade;const list=[{k:'C',num:1,n:P.C.n,t:T.C}];
+  pin(P.C,1,'on','C').addTo(layer);pts.push(P.C.ll);
+  ['A','B'].forEach(k=>{const p=P['a'+k];const st=!v?'idle':(v===k?'on':'off');
+   if(!v||v===k){pin(p,2,st,'a'+k).addTo(layer);pts.push(p.ll);list.push({k:'a'+k,num:2,n:p.n+(v?'':' ('+k+')'),t:T['a'+k]+' · '+p.t,off:false});}});
+  cards(list);
+  if(v){const p=P['a'+v];route(P.C.ll,p.ll,p.m,id);leg.textContent='Domingo: Parque CERET e depois '+p.n.toLowerCase()+' ('+p.t+').';
+   lk.innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+P.C.ll.join(',')+'&destination='+p.ll.join(',')+'&travelmode='+p.m+'">Ver a rota no Google Maps</a>';}
+  else{leg.textContent='Escolhe a aventura lá em cima e o mapa mostra o caminho.';lk.textContent='';}
+ }
+ map.fitBounds(pts,{paddingTopLeft:[60,50],paddingBottomRight:[60,190],maxZoom:15});}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{day=+t.dataset.d;drawMap();}));
+
+try{saved=JSON.parse(localStorage.getItem('escolhas')||'{}')}catch(e){}
+function render(){
+  document.querySelectorAll('.pick').forEach(p=>{
+    const g=p.dataset.g,v=picks[g];
+    p.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===v));
+    const out=document.querySelector('[data-out="'+g+'"]');
+    const o=v&&p.querySelector('[data-v="'+v+'"]');
+    if(o){out.hidden=false;out.textContent='Escolhido: '+o.dataset.n+' ♥';}else out.hidden=true;
+  });
+  const lines=[];
+  const j=document.querySelector('[data-g="jantar"] .on'),a=document.querySelector('[data-g="atividade"] .on');
+  if(j)lines.push('Jantar: '+j.dataset.n);if(a)lines.push('Aventura de domingo: '+a.dataset.n);
+  const w=document.getElementById('wa');
+  if(lines.length){w.setAttribute('aria-disabled','false');w.href='https://wa.me/?text='+encodeURIComponent('Minhas escolhas pro nosso fim de semana ♥\n'+lines.join('\n'));}
+  else{w.setAttribute('aria-disabled','true');w.href='#';}
+  drawMap();
+}
+Object.assign(picks,saved);render();
+
+document.querySelectorAll('.pick').forEach(p=>p.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',async e=>{
+  if(e.target.tagName==='A')return;
+  const g=p.dataset.g,v=o.dataset.v;picks[g]=v;day=g==='jantar'?1:2;render();
+  try{localStorage.setItem('escolhas',JSON.stringify(picks))}catch(e){}
+})));
+</script>
+
+</body></html>
