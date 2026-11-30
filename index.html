@@ -111,6 +111,11 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 .again:focus-visible{outline:2px solid var(--accent)}
 .spin.kickb{animation:kb .25s}
 @keyframes kb{50%{transform:scale(.9)}}
+.ctrls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.brakeb{all:unset;cursor:pointer;padding:12px 22px;border-radius:99px;border:2px solid var(--fg);color:var(--fg);font-weight:800;font-size:16px}
+.brakeb[disabled]{opacity:.3;pointer-events:none}
+.brakeb:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.brakeb.kickb{animation:kb .25s}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:2000}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -271,8 +276,7 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
   <p class="rsub">Não conseguiram decidir? Deixa a roleta escolher.</p>
   <div class="rtabs" id="rtabs"></div>
   <div class="rwrap"><div class="rpointer"></div><canvas id="wheel" width="600" height="600"></canvas></div>
-  <button type="button" class="spin" id="spin">Girar!</button>
-  <button type="button" class="again" id="ragain" hidden>↻ Dar mais impulso</button>
+  <div class="ctrls"><button type="button" class="spin" id="spin">Girar!</button><button type="button" class="brakeb" id="ragain" disabled>Frear 🛑</button></div>
   <p class="rres" id="rres" aria-live="polite"></p>
   <details class="redit"><summary>Editar opções</summary>
     <div class="rows" id="rrows"></div>
@@ -289,8 +293,8 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
     <button type="button" class="mclose" id="mclose" aria-label="Fechar">×</button>
     <h3 id="mtitle">Roleta</h3>
     <div class="rwrap"><div class="rpointer"></div><canvas id="mwheel" width="600" height="600"></canvas></div>
-    <button type="button" class="spin" id="mspin">Girar!</button>
-    <button type="button" class="again" id="magain" hidden>↻ Girar de novo</button>
+    <div class="ctrls"><button type="button" class="spin" id="mspin">Girar!</button><button type="button" class="brakeb" id="mbrake" disabled>Frear 🛑</button></div>
+    <button type="button" class="again" id="magain" hidden>Fechou! ♥</button>
     <p class="rres" id="mres" aria-live="polite"></p>
   </div>
 </div>
@@ -447,11 +451,12 @@ function rTabs(){document.getElementById('rtabs').innerHTML=Object.entries(ROLET
  document.querySelectorAll('.rtab[data-k=aventura]').forEach(b=>b.hidden=!(typeof isOpen==='function'&&isOpen()));
  document.querySelectorAll('.rtab').forEach(b=>b.addEventListener('click',()=>{if(W.busy)return;rKey=b.dataset.k;document.getElementById('rres').textContent='';rTabs();rLoad();}));}
 document.getElementById('addopt').addEventListener('click',()=>{ROLETAS[rKey].o.push('');rRows(ROLETAS[rKey].o.length-1);});
-document.getElementById('spin').addEventListener('click',()=>{const res=document.getElementById('rres'),b=document.getElementById('spin'),ag=document.getElementById('ragain');
- if(W.busy){W.brake();b.classList.remove('kickb');void b.offsetWidth;b.classList.add('kickb');return;}
- res.classList.remove('show');res.textContent='Girando…';b.textContent='Frear 🛑';ag.hidden=false;
- W.spin(w=>{b.textContent='Girar de novo ↻';b.disabled=true;setTimeout(()=>b.disabled=false,1300);ag.hidden=true;res.textContent='Deu: '+w.replace(/\*/g,'')+'!';void res.offsetWidth;res.classList.add('show');applyRoulette(rKey,w);});});
-document.getElementById('ragain').addEventListener('click',()=>W.spin());
+function bindWheel(Wh,spinId,brakeId,resId,onDone,onStart){const sp=document.getElementById(spinId),br=document.getElementById(brakeId),res=document.getElementById(resId);
+ sp.addEventListener('click',()=>{if(Wh.busy){Wh.spin();sp.classList.remove('kickb');void sp.offsetWidth;sp.classList.add('kickb');return;}
+  onStart&&onStart();res.classList.remove('show');res.textContent='Girando…';sp.textContent='Dar impulso ↻';br.disabled=false;
+  Wh.spin(w=>{br.disabled=true;sp.textContent='Girar de novo ↻';res.textContent='Deu: '+w.replace(/\*/g,'')+'!';void res.offsetWidth;res.classList.add('show');onDone&&onDone(w);});});
+ br.addEventListener('click',()=>{Wh.brake();br.classList.remove('kickb');void br.offsetWidth;br.classList.add('kickb');});}
+bindWheel(W,'spin','ragain','rres',w=>applyRoulette(rKey,w));
 const ORIG=JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(ROLETAS).map(([k,v])=>[k,v.o]))));
 try{const sv=JSON.parse(localStorage.getItem('roletas')||'{}');Object.entries(sv).forEach(([k,o])=>{if(ROLETAS[k]&&Array.isArray(o)&&o.length>=2&&!ROLETAS[k].g)ROLETAS[k].o=o;});}catch(e){}
 function saveR(msg){const out={};Object.entries(ROLETAS).forEach(([k,v])=>{if(!v.g)out[k]=v.o.map(x=>x.trim()).filter(Boolean);});
@@ -465,18 +470,13 @@ const modal=document.getElementById('rmodal');const MW=new Wheel(document.getEle
 document.querySelectorAll('.pick').forEach(p=>{const key=p.dataset.g==='jantar'?'jantar':'aventura';const b=document.createElement('button');b.type='button';b.className='askwheel';
  b.innerHTML='<span class="wi">🎡</span> Não sabe qual escolher? <b>Gira a roleta</b>';b.addEventListener('click',()=>openModal(key));p.after(b);});
 function openModal(key){mKey=key;MW.opts=ROLETAS[key].o.slice();MW.win=-1;MW.ang=0;MW.draw();document.getElementById('mtitle').textContent='Roleta: '+ROLETAS[key].t;
- const r=document.getElementById('mres');r.textContent='';r.classList.remove('show');const sb=document.getElementById('mspin');sb.disabled=false;sb.textContent='Girar!';delete sb.dataset.done;document.getElementById('magain').hidden=true;
+ const r=document.getElementById('mres');r.textContent='';r.classList.remove('show');const sb=document.getElementById('mspin');sb.textContent='Girar!';document.getElementById('mbrake').disabled=true;document.getElementById('magain').hidden=true;
  document.documentElement.classList.add('locked');modal.hidden=false;requestAnimationFrame(()=>modal.classList.add('open'));document.getElementById('mspin').focus();}
 function closeModal(){document.documentElement.classList.remove('locked');modal.classList.remove('open');setTimeout(()=>{modal.hidden=true;},RM?0:350);}
 document.getElementById('mclose').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();});
-function mDone(w){const b=document.getElementById('mspin'),r=document.getElementById('mres');r.textContent='Deu: '+w.replace(/\*/g,'')+'!';void r.offsetWidth;r.classList.add('show');applyRoulette(mKey,w);
- b.textContent='Fechou! ♥';b.dataset.done=1;b.disabled=true;setTimeout(()=>b.disabled=false,1300);document.getElementById('magain').textContent='↻ Girar de novo';}
-function mStart(){const b=document.getElementById('mspin'),r=document.getElementById('mres');delete b.dataset.done;r.classList.remove('show');r.textContent='Girando… toque em Frear pra ir parando';b.textContent='Frear 🛑';
- const ag=document.getElementById('magain');ag.hidden=false;ag.textContent='↻ Dar mais impulso';MW.spin(mDone);}
-document.getElementById('mspin').addEventListener('click',()=>{const b=document.getElementById('mspin');
- if(b.dataset.done){closeModal();return;}if(MW.busy){MW.brake();b.classList.remove('kickb');void b.offsetWidth;b.classList.add('kickb');return;}mStart();});
-document.getElementById('magain').addEventListener('click',()=>{if(MW.busy)MW.spin();else mStart();});
+bindWheel(MW,'mspin','mbrake','mres',w=>{applyRoulette(mKey,w);document.getElementById('magain').hidden=false;},()=>{document.getElementById('magain').hidden=true;});
+document.getElementById('magain').addEventListener('click',closeModal);
 
 function lockTick(){const open=isOpen();document.getElementById('lock').hidden=open;document.getElementById('aventura').hidden=!open;
  document.querySelectorAll('.rtab[data-k=aventura]').forEach(b=>b.hidden=!open);
