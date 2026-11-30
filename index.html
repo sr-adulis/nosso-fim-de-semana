@@ -558,8 +558,8 @@ if(window.ResizeObserver){const seen=new WeakMap();const ro=new ResizeObserver(e
  document.querySelectorAll('.map').forEach(m=>ro.observe(m));}
 
 function dragScroll(el){let down=false,sx=0,sl=0,moved=false;
- el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.clientX;sl=el.scrollLeft;el.classList.add('dragging');});
- addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>5)moved=true;if(moved){el.scrollLeft=sl-dx;e.preventDefault();}});
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;sx=e.clientX;sl=el.scrollLeft;});
+ addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;if(Math.abs(dx)>5&&!moved){moved=true;el.classList.add('dragging');}if(moved){el.scrollLeft=sl-dx;e.preventDefault();}});
  addEventListener('pointerup',()=>{if(!down)return;down=false;el.classList.remove('dragging');});
  el.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
  el.addEventListener('dragstart',e=>e.preventDefault());}
