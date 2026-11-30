@@ -270,6 +270,8 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
 
 <section class="day rv" id="domingo">
   <h2>Domingo <small>dia 6 · um ano</small></h2>
+  <div class="lock" id="lockDom"><b>🔒 Bloqueado</b><span>A gente escolhe no sábado. Libera às 14h.</span><span class="cd" id="cdDom"></span></div>
+  <div id="domBody" hidden>
   <div class="tl">
     <div class="item"><div class="time">—</div><div><h3>Seu ensaio</h3><p>Eu te levo e te busco.</p></div></div>
     <div class="item"><div class="time">12h</div><div><h3>Almoço</h3><p>Você escolhe:</p>
@@ -287,7 +289,7 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
     </div></div>
     <div class="item"><div class="time">tarde</div><div><h3>Parque CERET</h3><p>Uma volta ao ar livre e um piquenique, só nós dois.</p></div></div>
     <div class="item"><div class="time">tarde</div><div><h3>Nossa aventura</h3>
-      <div class="lock" id="lock"><b>🔒 Surpresa!</b><span>Isso só libera no domingo, depois do parque.</span><span class="cd" id="cd"></span></div>
+      <div class="lock" id="lock"><b>🔒 Bloqueado</b><span>Libera no domingo, depois do parque.</span><span class="cd" id="cd"></span></div>
       <div id="aventura" hidden><p>Escolhe o que a gente vai fazer juntos:</p>
       <div class="pick" data-g="atividade">
         <button type="button" class="opt" id="aA" data-v="A" data-n="Escalada na República dos Macacos"><span class="letter">A</span><b>Escalada</b><small>República dos Macacos, no Belenzinho. Uns 10 min do parque.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ98ft4EZfzpQRE9V08_SOUrc" target="_blank" rel="noopener">Ver no mapa</a></button>
@@ -300,6 +302,7 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
       <p class="maplegend" id="maplegend2"></p><p class="maplinks" id="maplinks2"></p></div></div>
     </div></div>
   </div>
+</div>
 </section>
 
 
@@ -348,7 +351,7 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
 </div>
 
 <script>
-const UNLOCK=new Date('2026-12-06T15:00:00-03:00').getTime();
+const UNLOCK=new Date('2026-12-06T15:00:00-03:00').getTime(),UNLOCK_DOM=new Date('2026-12-05T14:00:00-03:00').getTime();
 function isOpen(){return Date.now()>=UNLOCK||location.hash==='#espiar';}
 
 const picks={};let saved={};
@@ -532,8 +535,11 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)close
 bindWheel(MW,'mspin','mbrake','mres',w=>{applyRoulette(mKey,w);document.getElementById('magain').hidden=false;},()=>{document.getElementById('magain').hidden=true;});
 document.getElementById('magain').addEventListener('click',closeModal);
 
-function lockTick(){const open=isOpen();document.getElementById('lock').hidden=open;document.getElementById('aventura').hidden=!open;
- document.querySelectorAll('.rtab[data-k=aventura]').forEach(b=>b.hidden=!open);
+function fmtCd(ms){const d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;return (d?d+'d ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');}
+function domTick(){const open=Date.now()>=UNLOCK_DOM||location.hash==='#espiar';document.getElementById('lockDom').hidden=open;const b=document.getElementById('domBody');if(b.hidden===open){b.hidden=!open;if(open)setTimeout(()=>{try{drawMap()}catch(e){}},50);}
+ if(!open)document.getElementById('cdDom').textContent=fmtCd(UNLOCK_DOM-Date.now());}
+function lockTick(){domTick();const open=isOpen();document.getElementById('lock').hidden=open;document.getElementById('aventura').hidden=!open;
+ document.querySelectorAll('.rtab[data-k=aventura]').forEach(b=>b.hidden=!open);document.querySelectorAll('.rtab[data-k=almoco]').forEach(b=>b.hidden=!(Date.now()>=UNLOCK_DOM||location.hash==='#espiar'));
  if(open){if(!lockTick.done){lockTick.done=true;drawMap();}return;}
  const ms=UNLOCK-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
  document.getElementById('cd').textContent=(d?d+'d ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');}
