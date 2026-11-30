@@ -101,6 +101,9 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
 .spin{transition:transform .15s}
 .spin:hover{transform:scale(1.05)}
+.again{all:unset;cursor:pointer;color:var(--accent);font-weight:700;font-size:14px;padding:4px 10px}
+.again[hidden]{display:none}
+.again:focus-visible{outline:2px solid var(--accent)}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:2000}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .send{background:var(--soft);border-radius:14px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
@@ -220,6 +223,7 @@ footer{text-align:center;font-family:var(--display);font-style:italic;color:var(
     <h3 id="mtitle">Roleta</h3>
     <div class="rwrap"><div class="rpointer"></div><canvas id="mwheel" width="600" height="600"></canvas></div>
     <button type="button" class="spin" id="mspin">Girar!</button>
+    <button type="button" class="again" id="magain" hidden>↻ Girar de novo</button>
     <p class="rres" id="mres" aria-live="polite"></p>
   </div>
 </div>
@@ -380,14 +384,15 @@ const modal=document.getElementById('rmodal');const MW=new Wheel(document.getEle
 document.querySelectorAll('.pick').forEach(p=>{const key=p.dataset.g==='jantar'?'jantar':'aventura';const b=document.createElement('button');b.type='button';b.className='askwheel';
  b.innerHTML='<span class="wi">🎡</span> Não sabe qual escolher? <b>Gira a roleta</b>';b.addEventListener('click',()=>openModal(key));p.after(b);});
 function openModal(key){mKey=key;MW.opts=ROLETAS[key].o.slice();MW.win=-1;MW.ang=0;MW.draw();document.getElementById('mtitle').textContent='Roleta: '+ROLETAS[key].t;
- const r=document.getElementById('mres');r.textContent='';r.classList.remove('show');document.getElementById('mspin').disabled=false;document.getElementById('mspin').textContent='Girar!';
+ const r=document.getElementById('mres');r.textContent='';r.classList.remove('show');const sb=document.getElementById('mspin');sb.disabled=false;sb.textContent='Girar!';delete sb.dataset.done;document.getElementById('magain').hidden=true;
  modal.hidden=false;requestAnimationFrame(()=>modal.classList.add('open'));document.getElementById('mspin').focus();}
 function closeModal(){modal.classList.remove('open');setTimeout(()=>{modal.hidden=true;},RM?0:350);}
 document.getElementById('mclose').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();});
 document.getElementById('mspin').addEventListener('click',()=>{const b=document.getElementById('mspin');if(b.dataset.done){closeModal();return;}b.disabled=true;
  MW.spin(w=>{const r=document.getElementById('mres');r.textContent='Deu: '+w.replace(/\*/g,'')+'!';void r.offsetWidth;r.classList.add('show');applyRoulette(mKey,w);
-  b.disabled=false;b.textContent='Fechou! ♥';b.dataset.done=1;setTimeout(()=>{delete b.dataset.done;},50000);});});
+  b.disabled=false;b.textContent='Fechou! ♥';b.dataset.done=1;document.getElementById('magain').hidden=false;});});
+document.getElementById('magain').addEventListener('click',()=>{const b=document.getElementById('mspin');delete b.dataset.done;b.textContent='Girar!';document.getElementById('magain').hidden=true;document.getElementById('mres').textContent='';b.click();});
 
 function lockTick(){const open=isOpen();document.getElementById('lock').hidden=open;document.getElementById('aventura').hidden=!open;
  document.querySelectorAll('.rtab[data-k=aventura]').forEach(b=>b.hidden=!open);
