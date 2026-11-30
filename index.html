@@ -66,6 +66,8 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 .mcards{display:flex;gap:10px;overflow-x:auto;margin-top:8px}
 .mcard{flex:0 0 auto;display:flex;gap:10px;align-items:center;background:#2a262b;border-radius:10px;padding:8px 12px;min-width:170px}
 .mcard.off{opacity:.4}
+a.mcard{color:inherit;text-decoration:none}
+.mcard i{font-style:normal;font-size:12px;color:#ef7b95;font-weight:700}
 .mcard div{display:flex;flex-direction:column}
 .mcard small{letter-spacing:0;font-weight:600;color:#b9aeb3}
 .mcard b{font-size:14px}
@@ -175,8 +177,9 @@ function route(from,to,mode,id){
   L.polyline(c,{color:'#1a1012',weight:9,opacity:.5}).addTo(layer);
   L.polyline(c,{color:'#4d8bf5',weight:5}).addTo(layer);
  }).catch(()=>{if(id!==reqId)return;L.polyline([from,to],{color:'#4d8bf5',weight:4,dashArray:'8 8'}).addTo(layer);});}
+const PID={jA:'ChIJZ_Fh7ZNezpQRYf7WplI2da8',jB:'ChIJ3-MsdL1fzpQR2T2hsJGu_O4',C:'ChIJw_r4RzlfzpQRjinHnJTBiTw',aA:'ChIJ98ft4EZfzpQRE9V08_SOUrc',aB:'ChIJ88GMGStczpQRgQxxfdAh4wI'};
 function cards(list){document.getElementById('mapcards').innerHTML=list.map(c=>
- '<div class="mcard'+(c.off?' off':'')+'"><span class="num">'+photo(c.k)+'<span class="badge">'+c.num+'</span></span><div><small>'+c.t+'</small><b>'+esc(c.n)+'</b></div></div>').join('');}
+ '<a class="mcard'+(c.off?' off':'')+'" target="_blank" rel="noopener" href="https://www.google.com/maps/place/?q=place_id:'+PID[c.k]+'"><span class="num">'+photo(c.k)+'<span class="badge">'+c.num+'</span></span><div><small>'+c.t+'</small><b>'+esc(c.n)+'</b><i>Ver no Maps ›</i></div></a>').join('');}
 function drawMap(){
  document.querySelectorAll('.tab').forEach(t=>{const on=+t.dataset.d===day;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
  const leg=document.getElementById('maplegend'),lk=document.getElementById('maplinks');
