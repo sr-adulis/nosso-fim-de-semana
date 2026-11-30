@@ -167,6 +167,17 @@ html{scrollbar-width:thin;scrollbar-color:var(--accent) transparent}
 ::-webkit-scrollbar-thumb:hover{background-color:var(--accent)}
 html.locked,html.locked body{overflow:hidden}
 .sheetbody,.mcards{overscroll-behavior:contain}
+
+.ambient{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
+.ambient .layer{position:absolute;inset:-6%;opacity:0;transition:opacity 1.4s ease;background-size:cover;background-position:center;filter:blur(3px) saturate(1.1);animation:kb 26s ease-in-out infinite alternate}
+.ambient .layer.on{opacity:.32}
+.ambient::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 0%,var(--bg) 85%)}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.12) translate(-2%,-2%)}}
+.ambient .emo{position:absolute;bottom:-60px;font-size:34px;opacity:0;animation:floatup linear infinite}
+@keyframes floatup{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.35}90%{opacity:.35}100%{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.wrap{position:relative}
+body{background:transparent!important}
+html{background:var(--bg)}
 .send{background:var(--soft);border-radius:14px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .send b{font-family:var(--display);font-size:18px}
 .wa{display:inline-block;padding:12px 20px;border-radius:99px;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none;font-size:15px}
@@ -220,6 +231,7 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
 </style>
 
 </head><body>
+<div class="ambient" id="ambient" aria-hidden="true"></div>
 <div class="cover" id="cover">
   <div class="cv">
     <div class="eyebrow">5 e 6 de dezembro</div>
@@ -472,7 +484,7 @@ Wheel.prototype.spin=function(done){const o=this.opts;if(o.length<2)return;if(do
   self.draw();requestAnimationFrame(step);})(t0);};
 Wheel.prototype.brake=function(){if(!this.busy)return;this.spinup=false;this.v*=.7;};
 function applyRoulette(key,w){const R=ROLETAS[key];if(R.g&&R.m[w]){const v=R.m[w];picks[R.g]=v;try{localStorage.setItem('escolhas',JSON.stringify(picks))}catch(e){}render();
- const el=document.querySelector('.pick[data-g="'+R.g+'"] [data-v="'+v+'"]');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}}}
+ const el=document.querySelector('.pick[data-g="'+R.g+'"] [data-v="'+v+'"]');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');ambient(el.id);}}}
 /* roleta de baixo */
 let rKey='jantar';const W=new Wheel(document.getElementById('wheel'),document.querySelector('.rwrap .rpointer'));
 function rDraw(){W.opts=ROLETAS[rKey].o.map(x=>x.trim()).filter(Boolean);W.win=-1;W.draw();}
@@ -552,6 +564,15 @@ function dragScroll(el){let down=false,sx=0,sl=0,moved=false;
  el.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false;}},true);
  el.addEventListener('dragstart',e=>e.preventDefault());}
 document.querySelectorAll('.pick,.mcards').forEach(dragScroll);
+
+const EMO={aC:'🎬🍿🎟️',aD:'🍿🛋️🎬',lE:'🏡❤️🍽️',lF:'🥟🥟🧀'};
+function ambient(id){const box=document.getElementById('ambient');if(!box)return;
+ [...box.querySelectorAll('.layer.on')].forEach(l=>{l.classList.remove('on');setTimeout(()=>l.remove(),1500);});
+ box.querySelectorAll('.emo').forEach(e=>{e.style.transition='opacity 1s';e.style.opacity=0;setTimeout(()=>e.remove(),1000);});
+ if(EMO[id]){const set=[...EMO[id]].filter(c=>c.trim()&&c!=='\ufe0f');for(let i=0;i<14;i++){const e=document.createElement('span');e.className='emo';e.textContent=set[i%set.length];
+   e.style.left=(Math.random()*95)+'%';e.style.animationDuration=(12+Math.random()*10)+'s';e.style.animationDelay=(-Math.random()*20)+'s';e.style.fontSize=(24+Math.random()*22)+'px';box.appendChild(e);}return;}
+ const img=new Image();img.onload=()=>{const l=document.createElement('div');l.className='layer';l.style.backgroundImage='url(fotos/'+id+'.jpg)';box.appendChild(l);requestAnimationFrame(()=>requestAnimationFrame(()=>l.classList.add('on')));};img.src='fotos/'+id+'.jpg';}
+document.querySelectorAll('.pick .opt').forEach(o=>o.addEventListener('click',()=>ambient(o.id)));
 </script>
 
 </body></html>
