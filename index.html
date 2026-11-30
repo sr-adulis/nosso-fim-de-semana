@@ -252,9 +252,18 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
   <h2>Domingo <small>dia 6 · um ano</small></h2>
   <div class="tl">
     <div class="item"><div class="time">—</div><div><h3>Seu ensaio</h3><p>Eu te levo e te busco.</p></div></div>
-    <div class="item"><div class="time">12h</div><div><h3>Almoço</h3><p>Ainda não decidimos… então quem decide é a roleta.</p>
-      <button type="button" class="askwheel" data-key="almoco"><span class="wi">🎡</span> <b>Girar a roleta do almoço</b></button>
-      <p class="chosen" id="almocoOut" hidden></p></div></div>
+    <div class="item"><div class="time">12h</div><div><h3>Almoço</h3><p>Você escolhe:</p>
+      <div class="pick" data-g="almoco">
+        <button type="button" class="opt" id="lA" data-v="A" data-n="Coco Bambu Itaquera"><span class="letter">A</span><b>Coco Bambu Itaquera</b><small>Frutos do mar, pratos pra dividir.</small><small>~20 min de casa · 11h30–22h</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJF6S0RQBnzpQRT0W88OLTiuk" target="_blank" rel="noopener">Ver no mapa</a></button>
+        <button type="button" class="opt" id="lB" data-v="B" data-n="Croma Burguers"><span class="letter">B</span><b>Croma Burguers</b><small>Hambúrguer artesanal (dá pra pedir delivery).</small><small>~15 min de casa · 12h–0h</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ9ZliQC1nzpQRd-iErvIlvr4" target="_blank" rel="noopener">Ver no mapa</a></button>
+        <button type="button" class="opt" id="lC" data-v="C" data-n="Via Fico Ristorante"><span class="letter">C</span><b>Via Fico Ristorante</b><small>Italiano de data especial, em Santo André.</small><small>~25 min de casa · 12h–17h</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJS_YnhqZDzpQRYGBvwTV0p_8" target="_blank" rel="noopener">Ver no mapa</a></button>
+        <button type="button" class="opt" id="lD" data-v="D" data-n="Al Mare Cucina & Vino"><span class="letter">D</span><b>Al Mare Cucina & Vino</b><small>Italiano com vinhos, em Santo André.</small><small>~25 min de casa · 12h–22h</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJFzusN9ZDzpQRAaDbbjzftjg" target="_blank" rel="noopener">Ver no mapa</a></button>
+        <button type="button" class="opt" id="lE" data-v="E" data-n="Na casa da sua mãe"><span class="letter">E</span><b>Na casa da sua mãe</b><small>Almoço em família, sem pressa.</small></button>
+        <button type="button" class="opt" id="lF" data-v="F" data-n="Esfiha ou pastel"><span class="letter">F</span><b>Esfiha ou pastel</b><small>Pedir em casa (fazer, não!).</small><small>delivery</small></button>
+      </div>
+      <p class="chosen" data-out="almoco" hidden></p>
+      <div class="mapa"><div class="mapbox"><div class="map" id="map3" style="height:340px"></div></div><p class="maplegend" id="maplegend3">Os pinos mostram onde fica cada restaurante.</p></div>
+    </div></div>
     <div class="item"><div class="time">tarde</div><div><h3>Parque CERET</h3><p>Uma volta ao ar livre e um piquenique, só nós dois.</p></div></div>
     <div class="item"><div class="time">tarde</div><div><h3>Nossa aventura</h3>
       <div class="lock" id="lock"><b>🔒 Surpresa!</b><span>Isso só libera no domingo, depois do parque.</span><span class="cd" id="cd"></span></div>
@@ -366,7 +375,18 @@ function drawDay(d){day=d;map=MAPS[d]||null;layer=LAYERS[d]||null;
   else{leg.textContent='Escolhe a aventura lá em cima e o mapa mostra o caminho.';lk.textContent='';}
  }
  map.fitBounds(pts,{paddingTopLeft:[60,50],paddingBottomRight:[60,190],maxZoom:15});}
-function drawMap(){drawDay(1);drawDay(2);}
+
+let LM=null,LL=null;const LPTS=[{k:'A',n:'Coco Bambu Itaquera',ll:[-23.5403092,-46.4697144]},{k:'B',n:'Croma Burguers',ll:[-23.5505406,-46.4568698]},{k:'C',n:'Via Fico Ristorante',ll:[-23.6499299,-46.5391119]},{k:'D',n:'Al Mare Cucina & Vino',ll:[-23.6507383,-46.5334129]}];
+function drawLunch(){if(!window.L||!document.getElementById('map3'))return;
+ if(!LM){LM=L.map('map3',{scrollWheelZoom:false});L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LM);}
+ if(LL)LL.remove();LL=L.layerGroup().addTo(LM);const v=picks.almoco;
+ LPTS.forEach(p=>{const st=!v?'idle':(v===p.k?'on':'off');
+  L.marker(p.ll,{icon:L.divIcon({className:'',iconSize:[36,36],iconAnchor:[18,18],html:'<div class="pin'+(st==='off'?' off':'')+(st==='on'?' on':'')+'" style="width:36px;height:36px"><span class="badge" style="position:static;background:none;box-shadow:none;font-size:15px">'+p.k+'</span></div>'})})
+   .bindTooltip(p.n,{permanent:true,direction:'right',offset:[20,0],className:'plabel'+(st==='off'?' off':'')}).addTo(LL);});
+ LM.fitBounds(LPTS.map(p=>p.ll),{padding:[50,50]});
+ const lg=document.getElementById('maplegend3');const c=v&&LPTS.find(p=>p.k===v);
+ lg.textContent=c?'Almoço no '+c.n+'.':(v?'Esse não precisa de mapa ♥':'Os pinos mostram onde fica cada restaurante.');}
+function drawMap(){drawDay(1);drawDay(2);drawLunch();}
 
 try{saved=JSON.parse(localStorage.getItem('escolhas')||'{}')}catch(e){}
 function render(){
@@ -379,7 +399,7 @@ function render(){
   });
   const lines=[];
   const j=document.querySelector('[data-g="jantar"] .on'),a=document.querySelector('[data-g="atividade"] .on');
-  if(j)lines.push('Jantar: '+j.dataset.n);if(a)lines.push('Aventura de domingo: '+a.dataset.n);
+  if(j)lines.push('Jantar: '+j.dataset.n);const al=document.querySelector('[data-g="almoco"] .on');if(al)lines.push('Almoço de domingo: '+al.dataset.n);if(a)lines.push('Aventura de domingo: '+a.dataset.n);
   const w=document.getElementById('wa');
   if(lines.length){w.setAttribute('aria-disabled','false');w.href='https://wa.me/?text='+encodeURIComponent('Minhas escolhas pro nosso fim de semana ♥\n'+lines.join('\n'));}
   else{w.setAttribute('aria-disabled','true');w.href='#';}
@@ -396,7 +416,7 @@ document.querySelectorAll('.pick').forEach(p=>p.querySelectorAll('.opt').forEach
 const ROLETAS={
  jantar:{t:'Jantar',o:['Patrona Cucina','Merci Brasserie'],g:'jantar',m:{'Patrona Cucina':'A','Merci Brasserie':'B'}},
  aventura:{t:'Aventura',o:['Escalada','Trampolim'],g:'atividade',m:{'Escalada':'A','Trampolim':'B'}},
- almoco:{t:'Almoço de domingo',o:['Croma Burguers *(delivery)*','Esfiha *(pedir, não fazer!)*','Pastel','Na casa da sua mãe','Churrascaria Boizão']},
+ almoco:{t:'Almoço',o:['Coco Bambu','Croma Burguers','Via Fico','Al Mare','Casa da sua mãe','Esfiha ou pastel'],g:'almoco',m:{'Coco Bambu':'A','Croma Burguers':'B','Via Fico':'C','Al Mare':'D','Casa da sua mãe':'E','Esfiha ou pastel':'F'}},
  sobremesa:{t:'Sobremesa',o:['Petit gâteau','Tiramisù','Sorvete','Dividir uma só','Pular e comer pipoca no filme']},
  musica:{t:'Música do carro',o:['Disney','High School Musical','Músicas pra você ensaiar','Eu escolho','Você escolhe','Aleatória','Pra cantar junto *(alto)*']},
  filme:{t:'Filme da noite',o:['Romance','Comédia','Terror','Animação','Aquele que a gente sempre adia']},
@@ -438,7 +458,7 @@ Wheel.prototype.spin=function(done){const o=this.opts;if(o.length<2)return;if(do
   self.ang+=self.v*dt;const c=Math.floor(self.ang/seg());if(c!==last){last=c;tick(1200+Math.random()*300);if(self.p){self.p.classList.remove('kick');void self.p.offsetWidth;self.p.classList.add('kick');}}
   self.draw();requestAnimationFrame(step);})(t0);};
 Wheel.prototype.brake=function(){if(!this.busy)return;this.spinup=false;this.v*=.7;};
-function applyRoulette(key,w){if(key==='almoco'){const o=document.getElementById('almocoOut');o.hidden=false;o.textContent='Almoço: '+w.replace(/\*/g,'')+' ♥';try{localStorage.setItem('almoco',w)}catch(e){}}const R=ROLETAS[key];if(R.g&&R.m[w]){const v=R.m[w];picks[R.g]=v;try{localStorage.setItem('escolhas',JSON.stringify(picks))}catch(e){}render();
+function applyRoulette(key,w){const R=ROLETAS[key];if(R.g&&R.m[w]){const v=R.m[w];picks[R.g]=v;try{localStorage.setItem('escolhas',JSON.stringify(picks))}catch(e){}render();
  const el=document.querySelector('.pick[data-g="'+R.g+'"] [data-v="'+v+'"]');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}}}
 /* roleta de baixo */
 let rKey='jantar';const W=new Wheel(document.getElementById('wheel'),document.querySelector('.rwrap .rpointer'));
@@ -472,10 +492,9 @@ document.getElementById('saveopt').addEventListener('click',()=>saveR('Salvo ✓
 document.getElementById('resetopt').addEventListener('click',()=>{ROLETAS[rKey].o=ORIG[rKey].slice();saveR('Voltou ao original ✓');rLoad();});
 
 rTabs();rLoad();
-try{const a=localStorage.getItem('almoco');if(a){const o=document.getElementById('almocoOut');o.hidden=false;o.textContent='Almoço: '+a.replace(/\*/g,'')+' ♥';}}catch(e){}
 /* atalho em cada escolha: modal */
 const modal=document.getElementById('rmodal');const MW=new Wheel(document.getElementById('mwheel'),modal.querySelector('.rpointer'));let mKey=null;
-document.querySelectorAll('.pick').forEach(p=>{const key=p.dataset.g==='jantar'?'jantar':'aventura';const b=document.createElement('button');b.type='button';b.className='askwheel';
+document.querySelectorAll('.pick').forEach(p=>{const key=p.dataset.g==='jantar'?'jantar':p.dataset.g==='almoco'?'almoco':'aventura';const b=document.createElement('button');b.type='button';b.className='askwheel';
  b.innerHTML='<span class="wi">🎡</span> Não sabe qual escolher? <b>Gira a roleta</b>';b.addEventListener('click',()=>openModal(key));p.after(b);});
 document.querySelectorAll('.askwheel[data-key]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.key)));
 function openModal(key){mKey=key;MW.opts=ROLETAS[key].o.slice();MW.win=-1;MW.ang=0;MW.draw();document.getElementById('mtitle').textContent='Roleta: '+ROLETAS[key].t;
