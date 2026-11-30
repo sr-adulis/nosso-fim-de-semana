@@ -374,7 +374,7 @@ function drawDay(d){day=d;map=MAPS[d]||null;layer=LAYERS[d]||null;
    lk.innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+P.C.ll.join(',')+'&destination='+p.ll.join(',')+'&travelmode='+p.m+'">Ver a rota no Google Maps</a>';}
   else{leg.textContent='Escolhe a aventura lá em cima e o mapa mostra o caminho.';lk.textContent='';}
  }
- map.fitBounds(pts,{paddingTopLeft:[60,50],paddingBottomRight:[60,190],maxZoom:15});}
+ map.invalidateSize();map.fitBounds(pts,{paddingTopLeft:[60,50],paddingBottomRight:[60,190],maxZoom:15});}
 
 let LM=null,LL=null;const LPTS=[{k:'A',n:'Coco Bambu Itaquera',ll:[-23.5403092,-46.4697144]},{k:'B',n:'Croma Burguers',ll:[-23.5505406,-46.4568698]},{k:'C',n:'Via Fico Ristorante',ll:[-23.6499299,-46.5391119]},{k:'D',n:'Al Mare Cucina & Vino',ll:[-23.6507383,-46.5334129]}];
 function drawLunch(){if(!window.L||!document.getElementById('map3'))return;
@@ -383,7 +383,7 @@ function drawLunch(){if(!window.L||!document.getElementById('map3'))return;
  LPTS.forEach(p=>{const st=!v?'idle':(v===p.k?'on':'off');
   L.marker(p.ll,{icon:L.divIcon({className:'',iconSize:[36,36],iconAnchor:[18,18],html:'<div class="pin'+(st==='off'?' off':'')+(st==='on'?' on':'')+'" style="width:36px;height:36px"><span class="badge" style="position:static;background:none;box-shadow:none;font-size:15px">'+p.k+'</span></div>'})})
    .bindTooltip(p.n,{permanent:true,direction:'right',offset:[20,0],className:'plabel'+(st==='off'?' off':'')}).addTo(LL);});
- LM.fitBounds(LPTS.map(p=>p.ll),{padding:[50,50]});
+ LM.invalidateSize();LM.fitBounds(LPTS.map(p=>p.ll),{padding:[50,50]});
  const lg=document.getElementById('maplegend3');const c=v&&LPTS.find(p=>p.k===v);
  lg.textContent=c?'Almoço no '+c.n+'.':(v?'Esse não precisa de mapa ♥':'Os pinos mostram onde fica cada restaurante.');}
 function drawMap(){drawDay(1);drawDay(2);drawLunch();}
@@ -527,6 +527,10 @@ document.documentElement.classList.add('js');
  function closeSheet(){document.documentElement.classList.remove('locked');sh.classList.remove('open');setTimeout(()=>sh.hidden=true,450);}
  document.getElementById('sclose').addEventListener('click',closeSheet);sh.addEventListener('click',e=>{if(e.target===sh)closeSheet();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sh.hidden)closeSheet();});})();
+
+if(window.ResizeObserver){const seen=new WeakMap();const ro=new ResizeObserver(es=>es.forEach(e=>{const w=Math.round(e.contentRect.width),h=Math.round(e.contentRect.height),k=w+'x'+h;
+ if(w&&h&&seen.get(e.target)!==k){seen.set(e.target,k);clearTimeout(ro.t);ro.t=setTimeout(()=>{try{drawMap();}catch(x){}},120);}}));
+ document.querySelectorAll('.map').forEach(m=>ro.observe(m));}
 </script>
 
 </body></html>
