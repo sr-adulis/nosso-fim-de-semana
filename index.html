@@ -450,7 +450,7 @@ document.getElementById('addopt').addEventListener('click',()=>{ROLETAS[rKey].o.
 document.getElementById('spin').addEventListener('click',()=>{const res=document.getElementById('rres'),b=document.getElementById('spin'),ag=document.getElementById('ragain');
  if(W.busy){W.brake();b.classList.remove('kickb');void b.offsetWidth;b.classList.add('kickb');return;}
  res.classList.remove('show');res.textContent='Girando…';b.textContent='Frear 🛑';ag.hidden=false;
- W.spin(w=>{b.textContent='Girar de novo ↻';ag.hidden=true;res.textContent='Deu: '+w.replace(/\*/g,'')+'!';void res.offsetWidth;res.classList.add('show');applyRoulette(rKey,w);});});
+ W.spin(w=>{b.textContent='Girar de novo ↻';b.disabled=true;setTimeout(()=>b.disabled=false,1300);ag.hidden=true;res.textContent='Deu: '+w.replace(/\*/g,'')+'!';void res.offsetWidth;res.classList.add('show');applyRoulette(rKey,w);});});
 document.getElementById('ragain').addEventListener('click',()=>W.spin());
 const ORIG=JSON.parse(JSON.stringify(Object.fromEntries(Object.entries(ROLETAS).map(([k,v])=>[k,v.o]))));
 try{const sv=JSON.parse(localStorage.getItem('roletas')||'{}');Object.entries(sv).forEach(([k,o])=>{if(ROLETAS[k]&&Array.isArray(o)&&o.length>=2&&!ROLETAS[k].g)ROLETAS[k].o=o;});}catch(e){}
@@ -471,7 +471,7 @@ function closeModal(){document.documentElement.classList.remove('locked');modal.
 document.getElementById('mclose').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();});
 function mDone(w){const b=document.getElementById('mspin'),r=document.getElementById('mres');r.textContent='Deu: '+w.replace(/\*/g,'')+'!';void r.offsetWidth;r.classList.add('show');applyRoulette(mKey,w);
- b.textContent='Fechou! ♥';b.dataset.done=1;document.getElementById('magain').textContent='↻ Girar de novo';}
+ b.textContent='Fechou! ♥';b.dataset.done=1;b.disabled=true;setTimeout(()=>b.disabled=false,1300);document.getElementById('magain').textContent='↻ Girar de novo';}
 function mStart(){const b=document.getElementById('mspin'),r=document.getElementById('mres');delete b.dataset.done;r.classList.remove('show');r.textContent='Girando… toque em Frear pra ir parando';b.textContent='Frear 🛑';
  const ag=document.getElementById('magain');ag.hidden=false;ag.textContent='↻ Dar mais impulso';MW.spin(mDone);}
 document.getElementById('mspin').addEventListener('click',()=>{const b=document.getElementById('mspin');
