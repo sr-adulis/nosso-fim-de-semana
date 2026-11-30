@@ -53,11 +53,12 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 .mapa h2{font-family:var(--display);font-size:26px;margin:0 0 12px}
 .mapbox{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 #gmap{display:block;border:0;height:420px;width:100%}
-#map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
+.map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
 .leaflet-tooltip.plabel{background:#18161a;color:#fff;border:0;border-radius:8px;font-weight:700;font-size:13px;padding:4px 8px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
 .leaflet-tooltip.plabel::before{display:none}
 .leaflet-tooltip.plabel.off{opacity:.4!important}
-#map{height:420px;width:100%;background:#1b1b1f}
+.mapa{margin-top:12px}
+.map{height:420px;width:100%;background:#1b1b1f}
 
 .mapbox{position:relative;border-radius:16px}
 .mapsheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:500;background:rgba(24,22,26,.94);color:#f3eef0;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
@@ -114,6 +115,8 @@ footer{text-align:center;font-family:var(--display);font-style:italic;color:var(
         <button type="button" class="opt" id="jB" data-v="B" data-n="Merci Brasserie"><span class="letter">B</span><b>Merci Brasserie</b><small>Bistrô francês na Vila Anália, clima mais especial.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ3-MsdL1fzpQR2T2hsJGu_O4" target="_blank" rel="noopener">Ver no mapa</a></button>
       </div>
       <p class="chosen" data-out="jantar" hidden></p>
+      <div class="mapa"><div class="mapbox"><div class="map" id="map1"></div><div class="mapsheet"><small>ROTEIRO</small><b id="mapday1"></b><div class="mcards" id="mapcards1"></div></div></div>
+      <p class="maplegend" id="maplegend1"></p><p class="maplinks" id="maplinks1"></p></div>
     </div></div>
   </div>
 </section>
@@ -129,20 +132,13 @@ footer{text-align:center;font-family:var(--display);font-style:italic;color:var(
         <button type="button" class="opt" id="aB" data-v="B" data-n="Trampolim no Altitude Park"><span class="letter">B</span><b>Trampolim</b><small>Altitude Park, colado no CERET. Vamos a pé.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ88GMGStczpQRgQxxfdAh4wI" target="_blank" rel="noopener">Ver no mapa</a></button>
       </div>
       <p class="chosen" data-out="atividade" hidden></p>
+      <div class="mapa"><div class="mapbox"><div class="map" id="map2"></div><div class="mapsheet"><small>ROTEIRO</small><b id="mapday2"></b><div class="mcards" id="mapcards2"></div></div></div>
+      <p class="maplegend" id="maplegend2"></p><p class="maplinks" id="maplinks2"></p></div>
     </div></div>
   </div>
 </section>
 
-<section class="mapa">
-  <h2>Onde fica tudo</h2>
-  <div class="tabs" role="tablist">
-    <button type="button" class="tab" id="tab1" data-d="1" role="tab">Sábado</button>
-    <button type="button" class="tab" id="tab2" data-d="2" role="tab">Domingo</button>
-  </div>
-  <div class="mapbox"><div id="map"></div><div class="mapsheet"><small>ROTEIRO</small><b id="mapday"></b><div class="mcards" id="mapcards"></div></div></div>
-  <p class="maplegend" id="maplegend"></p>
-  <p class="maplinks" id="maplinks"></p>
-</section>
+
 
 <div class="send">
   <b>Escolheu tudo?</b>
@@ -162,7 +158,7 @@ const P={
  C:{ll:[-23.5564545,-46.5599255],n:'Parque CERET'},
  aA:{ll:[-23.548861,-46.5915672],n:'Escalada',m:'driving',t:'~10 min de carro'},
  aB:{ll:[-23.5622936,-46.5560529],n:'Trampolim',m:'walking',t:'a pé, ~5 min'}};
-let day=1,map=null,layer=null,reqId=0;
+let day=1,map=null,layer=null,reqId=0;const MAPS={},LAYERS={};
 const T={jA:'20:00 · fecha 23h30',jB:'20:00 · fecha 0h',C:'13:00 · fecha 20h',aA:'15:00 · fecha 19h',aB:'15:00 · fecha 21h'};
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function photo(k){return '<img class="ph" src="fotos/'+k+'.jpg" alt="" onerror="this.remove()">';}
@@ -178,16 +174,15 @@ function route(from,to,mode,id){
   L.polyline(c,{color:'#4d8bf5',weight:5}).addTo(layer);
  }).catch(()=>{if(id!==reqId)return;L.polyline([from,to],{color:'#4d8bf5',weight:4,dashArray:'8 8'}).addTo(layer);});}
 const PID={jA:'ChIJZ_Fh7ZNezpQRYf7WplI2da8',jB:'ChIJ3-MsdL1fzpQR2T2hsJGu_O4',C:'ChIJw_r4RzlfzpQRjinHnJTBiTw',aA:'ChIJ98ft4EZfzpQRE9V08_SOUrc',aB:'ChIJ88GMGStczpQRgQxxfdAh4wI'};
-function cards(list){document.getElementById('mapcards').innerHTML=list.map(c=>
+function cards(list){document.getElementById('mapcards'+day).innerHTML=list.map(c=>
  '<a class="mcard'+(c.off?' off':'')+'" target="_blank" rel="noopener" href="https://www.google.com/maps/place/?q=place_id:'+PID[c.k]+'"><span class="num">'+photo(c.k)+'<span class="badge">'+c.num+'</span></span><div><small>'+c.t+'</small><b>'+esc(c.n)+'</b><i>Ver no Maps ›</i></div></a>').join('');}
-function drawMap(){
- document.querySelectorAll('.tab').forEach(t=>{const on=+t.dataset.d===day;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
- const leg=document.getElementById('maplegend'),lk=document.getElementById('maplinks');
- document.getElementById('mapday').textContent=day===1?'Sábado: jantar a dois':'Domingo: parque e aventura';
+function drawDay(d){day=d;map=MAPS[d]||null;layer=LAYERS[d]||null;
+ const leg=document.getElementById('maplegend'+d),lk=document.getElementById('maplinks'+d);
+ document.getElementById('mapday'+d).textContent=day===1?'Sábado: jantar a dois':'Domingo: parque e aventura';
  if(!window.L){leg.textContent='Não consegui carregar o mapa. Confere a internet.';return;}
- if(!map){map=L.map('map',{scrollWheelZoom:false});
+ if(!map){map=L.map('map'+d,{scrollWheelZoom:false});
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);}
- if(layer)layer.remove();layer=L.layerGroup().addTo(map);const pts=[];const id=++reqId;
+ if(layer)layer.remove();layer=L.layerGroup().addTo(map);MAPS[d]=map;LAYERS[d]=layer;const pts=[];const id=++reqId;
  if(day===1){const v=picks.jantar;const list=[];
   ['A','B'].forEach(k=>{const p=P['j'+k];const st=!v?'idle':(v===k?'on':'off');pin(p,k,st,'j'+k).addTo(layer);pts.push(p.ll);list.push({k:'j'+k,num:k,n:p.n,t:T['j'+k],off:st==='off'});});
   cards(list);
@@ -203,7 +198,7 @@ function drawMap(){
   else{leg.textContent='Escolhe a aventura lá em cima e o mapa mostra o caminho.';lk.textContent='';}
  }
  map.fitBounds(pts,{paddingTopLeft:[60,50],paddingBottomRight:[60,190],maxZoom:15});}
-document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{day=+t.dataset.d;drawMap();}));
+function drawMap(){drawDay(1);drawDay(2);}
 
 try{saved=JSON.parse(localStorage.getItem('escolhas')||'{}')}catch(e){}
 function render(){
@@ -226,7 +221,7 @@ Object.assign(picks,saved);render();
 
 document.querySelectorAll('.pick').forEach(p=>p.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',async e=>{
   if(e.target.tagName==='A')return;
-  const g=p.dataset.g,v=o.dataset.v;picks[g]=v;day=g==='jantar'?1:2;render();
+  const g=p.dataset.g,v=o.dataset.v;picks[g]=v;render();
   try{localStorage.setItem('escolhas',JSON.stringify(picks))}catch(e){}
 })));
 </script>
