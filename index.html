@@ -40,8 +40,14 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 .item h3{margin:0;font-size:17px}
 .item p{margin:2px 0 0;color:var(--muted);font-size:15px}
 .secret h3{font-family:var(--display);font-style:italic;font-weight:500;color:var(--accent)}
-.pick{display:flex;align-items:flex-start;gap:10px;margin-top:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;overscroll-behavior-x:contain}
-.pick .opt{flex:0 0 168px;scroll-snap-align:start}
+.pick{display:flex;align-items:stretch;gap:12px;margin-top:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 10px;overscroll-behavior-x:contain}
+.pick .opt{flex:0 0 210px;scroll-snap-align:start}
+.pick .opt>small:not(.more){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.more{color:var(--accent);font-weight:700}
+.extrabox{margin-top:10px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--card);display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.extrabox b,.extrabox>small:first-child,.extrabox>small:last-child{grid-column:1/-1}
+.extrabox a{color:var(--accent);font-weight:700}
+.extrabox small{color:var(--muted)}
 .pick,.mcards{cursor:grab}
 .pick.dragging,.mcards.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}
 .pick.dragging .opt{pointer-events:none}
@@ -259,7 +265,7 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
       <div class="pick" data-g="jantar">
         <button type="button" class="opt" id="jA" data-v="A" data-n="Patrona Cucina"><span class="letter">A</span><b>Patrona Cucina</b><small>Italiano pequeno e aconchegante, com o chef cozinhando na hora.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJZ_Fh7ZNezpQRYf7WplI2da8" target="_blank" rel="noopener">Ver no mapa</a></button>
         <button type="button" class="opt" id="jB" data-v="B" data-n="Merci Brasserie"><span class="letter">B</span><b>Merci Brasserie</b><small>Bistrô francês na Vila Anália, clima mais especial.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ3-MsdL1fzpQR2T2hsJGu_O4" target="_blank" rel="noopener">Ver no mapa</a></button>
-        <button type="button" class="opt" id="jC" data-v="C" data-n="Liberdade"><img class="cardph" src="fotos/jC.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="letter">C</span><b>Liberdade</b><small>Passeio no bairro japonês + comida. ~45 min de casa.</small><small><b>Onde comer:</b></small><a href="https://www.google.com/maps/place/?q=place_id:ChIJkyhyCqdZzpQRm3ZPazhGrKE" target="_blank" rel="noopener">Takô</a><small>tatame, festival japonês</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJh-Aho6hZzpQRrjYN_2is5ek" target="_blank" rel="noopener">Porque Sim</a><small>comida caseira japonesa, nota 4,7</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ5UFBHaZZzpQRXoMgLRz6FU4" target="_blank" rel="noopener">Izakaya Issa</a><small>izakaya tradicional, karaage famoso</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJfbcVS2NgzpQRKYYwcNza9T4" target="_blank" rel="noopener">Lamen Kazu</a><small>lámen, nota 4,6</small><small>Evitar pratos “apimentados” (karai) por causa da alergia.</small></button>
+        <button type="button" class="opt" id="jC" data-v="C" data-n="Liberdade"><img class="cardph" src="fotos/jC.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="letter">C</span><b>Liberdade</b><small>Passeio no bairro japonês + comida. ~45 min de casa.</small><small class="more">4 restaurantes pra escolher ›</small><div class="extra" hidden><small><b>Onde comer:</b></small><a href="https://www.google.com/maps/place/?q=place_id:ChIJkyhyCqdZzpQRm3ZPazhGrKE" target="_blank" rel="noopener">Takô</a><small>tatame, festival japonês</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJh-Aho6hZzpQRrjYN_2is5ek" target="_blank" rel="noopener">Porque Sim</a><small>comida caseira japonesa, nota 4,7</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ5UFBHaZZzpQRXoMgLRz6FU4" target="_blank" rel="noopener">Izakaya Issa</a><small>izakaya tradicional, karaage famoso</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJfbcVS2NgzpQRKYYwcNza9T4" target="_blank" rel="noopener">Lamen Kazu</a><small>lámen, nota 4,6</small><small>Evitar pratos “apimentados” (karai) por causa da alergia.</small></div></button>
       </div>
       <p class="chosen" data-out="jantar" hidden></p>
       <div class="mapa"><div class="mapbox"><div class="map" id="map1"></div><div class="mapsheet"><small>ROTEIRO</small><b id="mapday1"></b><div class="mcards" id="mapcards1"></div></div></div>
@@ -282,7 +288,7 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
         <button type="button" class="opt" id="lD" data-v="D" data-n="Al Mare Cucina & Vino"><img class="cardph" src="fotos/lD.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="letter">D</span><b>Al Mare Cucina & Vino</b><small>Italiano com vinhos, em Santo André.</small><small>~25 min de casa · 12h–22h</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJFzusN9ZDzpQRAaDbbjzftjg" target="_blank" rel="noopener">Ver no mapa</a></button>
         <button type="button" class="opt" id="lE" data-v="E" data-n="Na casa da sua mãe"><span class="letter">E</span><b>Na casa da sua mãe</b><small>Almoço em família, sem pressa.</small></button>
         <button type="button" class="opt" id="lF" data-v="F" data-n="Esfiha ou pastel"><span class="letter">F</span><b>Esfiha ou pastel</b><small>Pedir em casa (fazer, não!).</small><small>delivery</small></button>
-        <button type="button" class="opt" id="lG" data-v="G" data-n="Liberdade"><img class="cardph" src="fotos/lG.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="letter">G</span><b>Liberdade</b><small>Passeio no bairro japonês + comida. ~45 min de casa, ~30 min até o parque.</small><small><b>Onde comer:</b></small><a href="https://www.google.com/maps/place/?q=place_id:ChIJkyhyCqdZzpQRm3ZPazhGrKE" target="_blank" rel="noopener">Takô</a><small>tatame, festival japonês</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJh-Aho6hZzpQRrjYN_2is5ek" target="_blank" rel="noopener">Porque Sim</a><small>comida caseira japonesa, nota 4,7</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ5UFBHaZZzpQRXoMgLRz6FU4" target="_blank" rel="noopener">Izakaya Issa</a><small>izakaya tradicional, karaage famoso</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJfbcVS2NgzpQRKYYwcNza9T4" target="_blank" rel="noopener">Lamen Kazu</a><small>lámen, nota 4,6</small><small>Evitar pratos “apimentados” (karai) por causa da alergia.</small></button>
+        <button type="button" class="opt" id="lG" data-v="G" data-n="Liberdade"><img class="cardph" src="fotos/lG.jpg" alt="" loading="lazy" onerror="this.remove()"><span class="letter">G</span><b>Liberdade</b><small>Passeio no bairro japonês + comida. ~45 min de casa, ~30 min até o parque.</small><small class="more">4 restaurantes pra escolher ›</small><div class="extra" hidden><small><b>Onde comer:</b></small><a href="https://www.google.com/maps/place/?q=place_id:ChIJkyhyCqdZzpQRm3ZPazhGrKE" target="_blank" rel="noopener">Takô</a><small>tatame, festival japonês</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJh-Aho6hZzpQRrjYN_2is5ek" target="_blank" rel="noopener">Porque Sim</a><small>comida caseira japonesa, nota 4,7</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ5UFBHaZZzpQRXoMgLRz6FU4" target="_blank" rel="noopener">Izakaya Issa</a><small>izakaya tradicional, karaage famoso</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJfbcVS2NgzpQRKYYwcNza9T4" target="_blank" rel="noopener">Lamen Kazu</a><small>lámen, nota 4,6</small><small>Evitar pratos “apimentados” (karai) por causa da alergia.</small></div></button>
       </div>
       <p class="chosen" data-out="almoco" hidden></p>
       <div class="mapa"><div class="mapbox"><div class="map" id="map3" style="height:340px"></div></div><p class="maplegend" id="maplegend3">Os pinos mostram onde fica cada restaurante.</p></div>
@@ -418,7 +424,9 @@ function drawLunch(){if(!window.L||!document.getElementById('map3'))return;
 function drawMap(){drawDay(1);drawDay(2);drawLunch();}
 
 try{saved=JSON.parse(localStorage.getItem('escolhas')||'{}')}catch(e){}
-function render(){
+function extraBox(p){const g=p.dataset.g,on=p.querySelector('.opt.on'),ex=on&&on.querySelector('.extra');let box=p.parentElement.querySelector(':scope>.extrabox[data-for="'+g+'"]');
+ if(!ex){if(box)box.remove();return;}if(!box){box=document.createElement('div');box.className='extrabox';box.dataset.for=g;p.after(box);}box.innerHTML=ex.innerHTML;}
+function render(){setTimeout(()=>document.querySelectorAll('.pick').forEach(extraBox),0);
   document.querySelectorAll('.pick').forEach(p=>{
     const g=p.dataset.g,v=picks[g];
     p.querySelectorAll('.opt').forEach(o=>o.classList.toggle('on',o.dataset.v===v));
