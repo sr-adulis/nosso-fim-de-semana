@@ -277,6 +277,8 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
       <div class="pick" data-g="atividade">
         <button type="button" class="opt" id="aA" data-v="A" data-n="Escalada na República dos Macacos"><span class="letter">A</span><b>Escalada</b><small>República dos Macacos, no Belenzinho. Uns 10 min do parque.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ98ft4EZfzpQRE9V08_SOUrc" target="_blank" rel="noopener">Ver no mapa</a></button>
         <button type="button" class="opt" id="aB" data-v="B" data-n="Trampolim no Altitude Park"><span class="letter">B</span><b>Trampolim</b><small>Altitude Park, colado no CERET. Vamos a pé.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ88GMGStczpQRgQxxfdAh4wI" target="_blank" rel="noopener">Ver no mapa</a></button>
+        <button type="button" class="opt" id="aC" data-v="C" data-n="Cinema na UCI Anália Franco"><span class="letter">C</span><b>Cinema</b><small>UCI do Shopping Anália Franco, pertinho do parque. Jogos Vorazes, talvez?</small><a href="https://www.google.com/maps/search/?api=1&query=UCI+Shopping+An%C3%A1lia+Franco" target="_blank" rel="noopener">Ver no mapa</a></button>
+        <button type="button" class="opt" id="aD" data-v="D" data-n="Filminho em casa com pipoca"><span class="letter">D</span><b>Filminho em casa</b><small>Bateu a preguiça? Sofá, coberta e pipoca.</small></button>
       </div>
       <p class="chosen" data-out="atividade" hidden></p>
       <div class="mapa"><div class="mapbox"><div class="map" id="map2"></div><div class="mapsheet"><small>ROTEIRO</small><b id="mapday2"></b><div class="mcards" id="mapcards2"></div></div></div>
@@ -340,9 +342,10 @@ const P={
  jB:{ll:[-23.5535496,-46.5637913],n:'Merci Brasserie'},
  C:{ll:[-23.5564545,-46.5599255],n:'Parque CERET'},
  aA:{ll:[-23.548861,-46.5915672],n:'Escalada',m:'driving',t:'~10 min de carro'},
- aB:{ll:[-23.5622936,-46.5560529],n:'Trampolim',m:'walking',t:'a pé, ~5 min'}};
+ aB:{ll:[-23.5622936,-46.5560529],n:'Trampolim',m:'walking',t:'a pé, ~5 min'},
+ aC:{ll:[-23.5614415,-46.5603583],n:'Cinema',m:'driving',t:'~5 min de carro'}};
 let day=1,map=null,layer=null,reqId=0;const MAPS={},LAYERS={};
-const T={jA:'20:00 · fecha 23h30 · de casa: ~35 min',jB:'20:00 · fecha 0h · de casa: ~35 min',C:'13:00 · fecha 20h · de casa: ~35 min',aA:'15:00 · fecha 19h',aB:'15:00 · fecha 21h'};
+const T={jA:'20:00 · fecha 23h30 · de casa: ~35 min',jB:'20:00 · fecha 0h · de casa: ~35 min',C:'13:00 · fecha 20h · de casa: ~35 min',aA:'15:00 · fecha 19h',aB:'15:00 · fecha 21h',aC:'ver sessões',aD:''};
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function photo(k){return '<img class="ph" src="fotos/'+k+'.jpg" alt="" onerror="this.remove()">';}
 function pin(p,num,state,k){const off=state==='off';
@@ -356,7 +359,7 @@ function route(from,to,mode,id){
   L.polyline(c,{color:'#1a1012',weight:9,opacity:.5}).addTo(layer);
   L.polyline(c,{color:'#4d8bf5',weight:5}).addTo(layer);
  }).catch(()=>{if(id!==reqId)return;L.polyline([from,to],{color:'#4d8bf5',weight:4,dashArray:'8 8'}).addTo(layer);});}
-const PID={jA:'ChIJZ_Fh7ZNezpQRYf7WplI2da8',jB:'ChIJ3-MsdL1fzpQR2T2hsJGu_O4',C:'ChIJw_r4RzlfzpQRjinHnJTBiTw',aA:'ChIJ98ft4EZfzpQRE9V08_SOUrc',aB:'ChIJ88GMGStczpQRgQxxfdAh4wI'};
+const PID={jA:'ChIJZ_Fh7ZNezpQRYf7WplI2da8',jB:'ChIJ3-MsdL1fzpQR2T2hsJGu_O4',C:'ChIJw_r4RzlfzpQRjinHnJTBiTw',aA:'ChIJ98ft4EZfzpQRE9V08_SOUrc',aB:'ChIJ88GMGStczpQRgQxxfdAh4wI',aC:'ChIJu9a87ilczpQRJbIooxlf6MI'};
 function cards(list){document.getElementById('mapcards'+day).innerHTML=list.map(c=>
  '<a class="mcard'+(c.off?' off':'')+'" target="_blank" rel="noopener" href="https://www.google.com/maps/place/?q=place_id:'+PID[c.k]+'"><span class="num">'+photo(c.k)+'<span class="badge">'+c.num+'</span></span><div><small>'+c.t+'</small><b>'+esc(c.n)+'</b><i>Ver no Maps ›</i></div></a>').join('');}
 function drawDay(d){day=d;map=MAPS[d]||null;layer=LAYERS[d]||null;
@@ -373,10 +376,11 @@ function drawDay(d){day=d;map=MAPS[d]||null;layer=LAYERS[d]||null;
   else{leg.textContent='Escolhe o jantar lá em cima e o mapa mostra onde fica.';lk.textContent='';}
  }else{const v=picks.atividade;const list=[{k:'C',num:1,n:P.C.n,t:T.C}];
   pin(P.C,1,'on','C').addTo(layer);pts.push(P.C.ll);
-  ['A','B'].forEach(k=>{const p=P['a'+k];const st=!v?'idle':(v===k?'on':'off');
+  ['A','B','C'].forEach(k=>{const p=P['a'+k];const st=!v?'idle':(v===k?'on':'off');
    if(!v||v===k){pin(p,2,st,'a'+k).addTo(layer);pts.push(p.ll);list.push({k:'a'+k,num:2,n:p.n+(v?'':' ('+k+')'),t:T['a'+k]+' · do parque: '+p.t,off:false});}});
   cards(list);
-  if(v){const p=P['a'+v];route(P.C.ll,p.ll,p.m,id);leg.textContent='Domingo: Parque CERET e depois '+p.n.toLowerCase()+' ('+p.t+').';
+  if(v==='D'){leg.textContent='Domingo: parque e depois filminho em casa com pipoca ♥';lk.textContent='';}
+  else if(v){const p=P['a'+v];route(P.C.ll,p.ll,p.m,id);leg.textContent='Domingo: Parque CERET e depois '+p.n.toLowerCase()+' ('+p.t+').';
    lk.innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+P.C.ll.join(',')+'&destination='+p.ll.join(',')+'&travelmode='+p.m+'">Ver a rota no Google Maps</a>';}
   else{leg.textContent='Escolhe a aventura lá em cima e o mapa mostra o caminho.';lk.textContent='';}
  }
@@ -421,7 +425,7 @@ document.querySelectorAll('.pick').forEach(p=>p.querySelectorAll('.opt').forEach
 
 const ROLETAS={
  jantar:{t:'Jantar',o:['Patrona Cucina','Merci Brasserie'],g:'jantar',m:{'Patrona Cucina':'A','Merci Brasserie':'B'}},
- aventura:{t:'Aventura',o:['Escalada','Trampolim'],g:'atividade',m:{'Escalada':'A','Trampolim':'B'}},
+ aventura:{t:'Aventura',o:['Escalada','Trampolim','Cinema','Filminho em casa'],g:'atividade',m:{'Escalada':'A','Trampolim':'B','Cinema':'C','Filminho em casa':'D'}},
  almoco:{t:'Almoço',o:['Coco Bambu','Croma Burguers','Via Fico','Al Mare','Casa da sua mãe','Esfiha ou pastel'],g:'almoco',m:{'Coco Bambu':'A','Croma Burguers':'B','Via Fico':'C','Al Mare':'D','Casa da sua mãe':'E','Esfiha ou pastel':'F'}},
  sobremesa:{t:'Sobremesa',o:['Petit gâteau','Tiramisù','Sorvete','Dividir uma só','Pular e comer pipoca no filme']},
  musica:{t:'Música do carro',o:['Disney','High School Musical','Músicas pra você ensaiar','Eu escolho','Você escolhe','Aleatória','Pra cantar junto *(alto)*']},
