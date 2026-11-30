@@ -53,6 +53,7 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 .mapa h2{font-family:var(--display);font-size:26px;margin:0 0 12px}
 .mapbox{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 #gmap{display:block;border:0;height:420px;width:100%}
+#map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
 #map{height:420px;width:100%;background:#1b1b1f}
 
 .mapbox{position:relative;border-radius:16px}
@@ -179,7 +180,7 @@ function drawMap(){
  document.getElementById('mapday').textContent=day===1?'Sábado: jantar a dois':'Domingo: parque e aventura';
  if(!window.L){leg.textContent='Não consegui carregar o mapa. Confere a internet.';return;}
  if(!map){map=L.map('map',{scrollWheelZoom:false});
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(map);}
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);}
  if(layer)layer.remove();layer=L.layerGroup().addTo(map);const pts=[];const id=++reqId;
  if(day===1){const v=picks.jantar;const list=[];
   ['A','B'].forEach(k=>{const p=P['j'+k];const st=!v?'idle':(v===k?'on':'off');pin(p,k,st,'j'+k).addTo(layer);pts.push(p.ll);list.push({k:'j'+k,num:k,n:p.n,t:T['j'+k],off:st==='off'});});
