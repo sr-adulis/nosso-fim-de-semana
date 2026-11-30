@@ -163,7 +163,7 @@ const P={
  aA:{ll:[-23.548861,-46.5915672],n:'Escalada',m:'driving',t:'~10 min de carro'},
  aB:{ll:[-23.5622936,-46.5560529],n:'Trampolim',m:'walking',t:'a pé, ~5 min'}};
 let day=1,map=null,layer=null,reqId=0;
-const T={jA:'20:00',jB:'20:00',C:'13:00',aA:'15:00',aB:'15:00'};
+const T={jA:'20:00 · fecha 23h30',jB:'20:00 · fecha 0h',C:'13:00 · fecha 20h',aA:'15:00 · fecha 19h',aB:'15:00 · fecha 21h'};
 function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function photo(k){return '<img class="ph" src="fotos/'+k+'.jpg" alt="" onerror="this.remove()">';}
 function pin(p,num,state,k){const off=state==='off';
@@ -196,7 +196,7 @@ function drawMap(){
  }else{const v=picks.atividade;const list=[{k:'C',num:1,n:P.C.n,t:T.C}];
   pin(P.C,1,'on','C').addTo(layer);pts.push(P.C.ll);
   ['A','B'].forEach(k=>{const p=P['a'+k];const st=!v?'idle':(v===k?'on':'off');
-   if(!v||v===k){pin(p,2,st,'a'+k).addTo(layer);pts.push(p.ll);list.push({k:'a'+k,num:2,n:p.n+(v?'':' ('+k+')'),t:T['a'+k]+' · '+p.t,off:false});}});
+   if(!v||v===k){pin(p,2,st,'a'+k).addTo(layer);pts.push(p.ll);list.push({k:'a'+k,num:2,n:p.n+(v?'':' ('+k+')'),t:T['a'+k]+' · do parque: '+p.t,off:false});}});
   cards(list);
   if(v){const p=P['a'+v];route(P.C.ll,p.ll,p.m,id);leg.textContent='Domingo: Parque CERET e depois '+p.n.toLowerCase()+' ('+p.t+').';
    lk.innerHTML='<a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin='+P.C.ll.join(',')+'&destination='+p.ll.join(',')+'&travelmode='+p.m+'">Ver a rota no Google Maps</a>';}
