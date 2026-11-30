@@ -54,6 +54,9 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 .mapbox{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
 #gmap{display:block;border:0;height:420px;width:100%}
 #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6)}
+.leaflet-tooltip.plabel{background:#18161a;color:#fff;border:0;border-radius:8px;font-weight:700;font-size:13px;padding:4px 8px;box-shadow:0 2px 6px rgba(0,0,0,.5)}
+.leaflet-tooltip.plabel::before{display:none}
+.leaflet-tooltip.plabel.off{opacity:.4!important}
 #map{height:420px;width:100%;background:#1b1b1f}
 
 .mapbox{position:relative;border-radius:16px}
@@ -163,7 +166,7 @@ function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function photo(k){return '<img class="ph" src="fotos/'+k+'.jpg" alt="" onerror="this.remove()">';}
 function pin(p,num,state,k){const off=state==='off';
  return L.marker(p.ll,{icon:L.divIcon({className:'',iconSize:[46,46],iconAnchor:[23,23],
-  html:'<div class="pin'+(off?' off':'')+(state==='on'?' on':'')+'">'+photo(k)+'<span class="badge">'+num+'</span></div>'})});}
+  html:'<div class="pin'+(off?' off':'')+(state==='on'?' on':'')+'">'+photo(k)+'<span class="badge">'+num+'</span></div>'})}).bindTooltip(p.n,{permanent:true,direction:'right',offset:[24,0],className:'plabel'+(off?' off':'')});}
 function route(from,to,mode,id){
  const prof=mode==='walking'?'foot':'driving';
  const url='https://router.project-osrm.org/route/v1/'+prof+'/'+from[1]+','+from[0]+';'+to[1]+','+to[0]+'?overview=full&geometries=geojson';
