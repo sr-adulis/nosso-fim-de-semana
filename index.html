@@ -249,6 +249,9 @@ footer{padding-bottom:60px;text-align:center;font-family:var(--display);font-sty
   <h2>Domingo <small>dia 6 · um ano</small></h2>
   <div class="tl">
     <div class="item"><div class="time">—</div><div><h3>Seu ensaio</h3><p>Eu te levo e te busco.</p></div></div>
+    <div class="item"><div class="time">12h</div><div><h3>Almoço</h3><p>Ainda não decidimos… então quem decide é a roleta.</p>
+      <button type="button" class="askwheel" data-key="almoco"><span class="wi">🎡</span> <b>Girar a roleta do almoço</b></button>
+      <p class="chosen" id="almocoOut" hidden></p></div></div>
     <div class="item"><div class="time">tarde</div><div><h3>Parque CERET</h3><p>Uma volta ao ar livre e um piquenique, só nós dois.</p></div></div>
     <div class="item"><div class="time">tarde</div><div><h3>Nossa aventura</h3>
       <div class="lock" id="lock"><b>🔒 Surpresa!</b><span>Isso só libera no domingo, depois do parque.</span><span class="cd" id="cd"></span></div>
@@ -390,6 +393,7 @@ document.querySelectorAll('.pick').forEach(p=>p.querySelectorAll('.opt').forEach
 const ROLETAS={
  jantar:{t:'Jantar',o:['Patrona Cucina','Merci Brasserie'],g:'jantar',m:{'Patrona Cucina':'A','Merci Brasserie':'B'}},
  aventura:{t:'Aventura',o:['Escalada','Trampolim'],g:'atividade',m:{'Escalada':'A','Trampolim':'B'}},
+ almoco:{t:'Almoço de domingo',o:['Vikings','Na casa da sua mãe','Pedir comida','Churrascaria Boizão *(Anália Franco)*']},
  sobremesa:{t:'Sobremesa',o:['Petit gâteau','Tiramisù','Sorvete','Dividir uma só','Pular e comer pipoca no filme']},
  musica:{t:'Música do carro',o:['Você escolhe','Eu escolho','A nossa música','Playlist aleatória','Karaokê sem vergonha']},
  filme:{t:'Filme da noite',o:['Romance','Comédia','Terror','Animação','Aquele que a gente sempre adia']},
@@ -431,7 +435,7 @@ Wheel.prototype.spin=function(done){const o=this.opts;if(o.length<2)return;if(do
   self.ang+=self.v*dt;const c=Math.floor(self.ang/seg());if(c!==last){last=c;tick(1200+Math.random()*300);if(self.p){self.p.classList.remove('kick');void self.p.offsetWidth;self.p.classList.add('kick');}}
   self.draw();requestAnimationFrame(step);})(t0);};
 Wheel.prototype.brake=function(){if(!this.busy)return;this.spinup=false;this.v*=.7;};
-function applyRoulette(key,w){const R=ROLETAS[key];if(R.g&&R.m[w]){const v=R.m[w];picks[R.g]=v;try{localStorage.setItem('escolhas',JSON.stringify(picks))}catch(e){}render();
+function applyRoulette(key,w){if(key==='almoco'){const o=document.getElementById('almocoOut');o.hidden=false;o.textContent='Almoço: '+w.replace(/\*/g,'')+' ♥';try{localStorage.setItem('almoco',w)}catch(e){}}const R=ROLETAS[key];if(R.g&&R.m[w]){const v=R.m[w];picks[R.g]=v;try{localStorage.setItem('escolhas',JSON.stringify(picks))}catch(e){}render();
  const el=document.querySelector('.pick[data-g="'+R.g+'"] [data-v="'+v+'"]');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}}}
 /* roleta de baixo */
 let rKey='jantar';const W=new Wheel(document.getElementById('wheel'),document.querySelector('.rwrap .rpointer'));
@@ -465,10 +469,12 @@ document.getElementById('saveopt').addEventListener('click',()=>saveR('Salvo ✓
 document.getElementById('resetopt').addEventListener('click',()=>{ROLETAS[rKey].o=ORIG[rKey].slice();saveR('Voltou ao original ✓');rLoad();});
 
 rTabs();rLoad();
+try{const a=localStorage.getItem('almoco');if(a){const o=document.getElementById('almocoOut');o.hidden=false;o.textContent='Almoço: '+a.replace(/\*/g,'')+' ♥';}}catch(e){}
 /* atalho em cada escolha: modal */
 const modal=document.getElementById('rmodal');const MW=new Wheel(document.getElementById('mwheel'),modal.querySelector('.rpointer'));let mKey=null;
 document.querySelectorAll('.pick').forEach(p=>{const key=p.dataset.g==='jantar'?'jantar':'aventura';const b=document.createElement('button');b.type='button';b.className='askwheel';
  b.innerHTML='<span class="wi">🎡</span> Não sabe qual escolher? <b>Gira a roleta</b>';b.addEventListener('click',()=>openModal(key));p.after(b);});
+document.querySelectorAll('.askwheel[data-key]').forEach(b=>b.addEventListener('click',()=>openModal(b.dataset.key)));
 function openModal(key){mKey=key;MW.opts=ROLETAS[key].o.slice();MW.win=-1;MW.ang=0;MW.draw();document.getElementById('mtitle').textContent='Roleta: '+ROLETAS[key].t;
  const r=document.getElementById('mres');r.textContent='';r.classList.remove('show');const sb=document.getElementById('mspin');sb.textContent='Girar!';document.getElementById('mbrake').disabled=true;document.getElementById('magain').hidden=true;
  document.documentElement.classList.add('locked');modal.hidden=false;requestAnimationFrame(()=>modal.classList.add('open'));document.getElementById('mspin').focus();}
