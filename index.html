@@ -50,6 +50,7 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 .rsub{margin:-6px 0 0;color:var(--muted)}
 .rtabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .rtab{all:unset;cursor:pointer;padding:7px 14px;border-radius:99px;border:2px solid var(--line);font-weight:700;font-size:14px;color:var(--fg)}
+.rtab[hidden],.lock[hidden]{display:none}
 .rtab.on{background:var(--accent);border-color:var(--accent);color:var(--bg)}
 .rtab:focus-visible,.spin:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rwrap{position:relative;width:min(340px,100%);aspect-ratio:1;max-width:100%}
@@ -62,6 +63,9 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 .redit summary{cursor:pointer;color:var(--muted);font-weight:700}
 .redit textarea{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit}
 .redit small{color:var(--muted)}
+.lock{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:18px;border:2px dashed var(--accent);border-radius:14px;background:var(--soft);text-align:center}
+.lock b{font-family:var(--display);font-size:20px;color:var(--accent)}
+.lock .cd{font-variant-numeric:tabular-nums;font-weight:800;font-size:22px}
 .send{background:var(--soft);border-radius:14px;padding:18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center}
 .send b{font-family:var(--display);font-size:18px}
 .wa{display:inline-block;padding:12px 20px;border-radius:99px;background:var(--accent);color:var(--bg);font-weight:700;text-decoration:none;font-size:15px}
@@ -143,14 +147,16 @@ footer{text-align:center;font-family:var(--display);font-style:italic;color:var(
   <div class="tl">
     <div class="item"><div class="time">—</div><div><h3>Seu ensaio</h3><p>Eu te levo e te busco.</p></div></div>
     <div class="item"><div class="time">tarde</div><div><h3>Parque CERET</h3><p>Uma volta ao ar livre e um piquenique, só nós dois.</p></div></div>
-    <div class="item"><div class="time">tarde</div><div><h3>Nossa aventura</h3><p>Escolhe o que a gente vai fazer juntos:</p>
+    <div class="item"><div class="time">tarde</div><div><h3>Nossa aventura</h3>
+      <div class="lock" id="lock"><b>🔒 Surpresa!</b><span>Isso só libera no domingo, depois do parque.</span><span class="cd" id="cd"></span></div>
+      <div id="aventura" hidden><p>Escolhe o que a gente vai fazer juntos:</p>
       <div class="pick" data-g="atividade">
         <button type="button" class="opt" id="aA" data-v="A" data-n="Escalada na República dos Macacos"><span class="letter">A</span><b>Escalada</b><small>República dos Macacos, no Belenzinho. Uns 10 min do parque.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ98ft4EZfzpQRE9V08_SOUrc" target="_blank" rel="noopener">Ver no mapa</a></button>
         <button type="button" class="opt" id="aB" data-v="B" data-n="Trampolim no Altitude Park"><span class="letter">B</span><b>Trampolim</b><small>Altitude Park, colado no CERET. Vamos a pé.</small><a href="https://www.google.com/maps/place/?q=place_id:ChIJ88GMGStczpQRgQxxfdAh4wI" target="_blank" rel="noopener">Ver no mapa</a></button>
       </div>
       <p class="chosen" data-out="atividade" hidden></p>
       <div class="mapa"><div class="mapbox"><div class="map" id="map2"></div><div class="mapsheet"><small>ROTEIRO</small><b id="mapday2"></b><div class="mcards" id="mapcards2"></div></div></div>
-      <p class="maplegend" id="maplegend2"></p><p class="maplinks" id="maplinks2"></p></div>
+      <p class="maplegend" id="maplegend2"></p><p class="maplinks" id="maplinks2"></p></div></div>
     </div></div>
   </div>
 </section>
@@ -181,6 +187,9 @@ footer{text-align:center;font-family:var(--display);font-style:italic;color:var(
 </div>
 
 <script>
+const UNLOCK=new Date('2026-12-06T15:00:00-03:00').getTime();
+function isOpen(){return Date.now()>=UNLOCK||location.hash==='#espiar';}
+
 const picks={};let saved={};
 const P={
  jA:{ll:[-23.5481092,-46.5686333],n:'Patrona Cucina'},
@@ -275,6 +284,7 @@ function wheel(){const o=rOpts(),n=Math.max(o.length,1),r=290,c=300;wx.clearRect
   let t=o[i]||'';if(t.length>18)t=t.slice(0,17)+'…';wx.fillText(t,r-20,0);wx.restore();}
  wx.beginPath();wx.arc(c,c,34,0,2*Math.PI);wx.fillStyle='#fff';wx.fill();wx.fillStyle='#c2415d';wx.font='30px serif';wx.textAlign='center';wx.textBaseline='middle';wx.fillText('♥',c,c+2);}
 function rTabs(){document.getElementById('rtabs').innerHTML=Object.entries(ROLETAS).map(([k,v])=>'<button type="button" class="rtab'+(k===rKey?' on':'')+'" data-k="'+k+'">'+v.t+'</button>').join('');
+ document.querySelectorAll('.rtab[data-k=aventura]').forEach(b=>b.hidden=!(typeof isOpen==='function'&&isOpen()));
  document.querySelectorAll('.rtab').forEach(b=>b.addEventListener('click',()=>{if(rSpin)return;rKey=b.dataset.k;rAng=0;document.getElementById('rres').textContent='';rTabs();document.getElementById('ropts').value=ROLETAS[rKey].o.join('\n');wheel();}));}
 document.getElementById('ropts').addEventListener('input',e=>{ROLETAS[rKey].o=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);wheel();});
 document.getElementById('spin').addEventListener('click',()=>{const o=rOpts();if(rSpin||o.length<2)return;rSpin=true;const btn=document.getElementById('spin');btn.disabled=true;document.getElementById('rres').textContent='Girando…';
@@ -287,6 +297,12 @@ document.getElementById('spin').addEventListener('click',()=>{const o=rOpts();if
    document.getElementById('rres').textContent='Deu: '+w+'!';
    if(R.g&&R.m[w]){picks[R.g]=R.m[w];try{localStorage.setItem('escolhas',JSON.stringify(picks))}catch(e){}render();}}})(t0);});
 document.getElementById('ropts').value=ROLETAS[rKey].o.join('\n');rTabs();wheel();
+function lockTick(){const open=isOpen();document.getElementById('lock').hidden=open;document.getElementById('aventura').hidden=!open;
+ document.querySelectorAll('.rtab[data-k=aventura]').forEach(b=>b.hidden=!open);
+ if(open){if(!lockTick.done){lockTick.done=true;drawMap();}return;}
+ const ms=UNLOCK-Date.now(),d=Math.floor(ms/864e5),h=Math.floor(ms/36e5)%24,m=Math.floor(ms/6e4)%60,sec=Math.floor(ms/1e3)%60;
+ document.getElementById('cd').textContent=(d?d+'d ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');}
+lockTick();setInterval(lockTick,1000);window.addEventListener('hashchange',lockTick);
 </script>
 
 </body></html>
