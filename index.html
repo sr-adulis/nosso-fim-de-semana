@@ -61,7 +61,15 @@ header p{color:var(--muted);margin:0;max-width:46ch}
 .rres{font-family:var(--display);font-size:22px;color:var(--accent);min-height:1.4em;margin:0}
 .redit{width:100%;max-width:420px;text-align:left}
 .redit summary{cursor:pointer;color:var(--muted);font-weight:700}
-.redit textarea{width:100%;margin-top:8px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit}
+.rows{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.row{display:flex;gap:8px;align-items:center}
+.row .sw{width:14px;height:14px;border-radius:4px;flex:none}
+.row input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit}
+.row input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row .del{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;color:var(--muted);font-size:20px}
+.row .del:hover{background:var(--soft);color:var(--accent)}
+.addopt{all:unset;cursor:pointer;margin-top:8px;padding:8px 14px;border-radius:99px;border:2px dashed var(--accent);color:var(--accent);font-weight:700;font-size:14px}
+.redit small{display:block;margin-top:8px}
 .redit small{color:var(--muted)}
 .lock{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:18px;border:2px dashed var(--accent);border-radius:14px;background:var(--soft);text-align:center}
 .lock b{font-family:var(--display);font-size:20px;color:var(--accent)}
@@ -200,8 +208,9 @@ footer{text-align:center;font-family:var(--display);font-style:italic;color:var(
   <button type="button" class="spin" id="spin">Girar!</button>
   <p class="rres" id="rres" aria-live="polite"></p>
   <details class="redit"><summary>Editar opções</summary>
-    <textarea id="ropts" rows="5"></textarea>
-    <small>Uma opção por linha. Vale tudo: filme, sobremesa, quem lava a louça…</small>
+    <div class="rows" id="rrows"></div>
+    <button type="button" class="addopt" id="addopt">+ Adicionar opção</button>
+    <small>Dica: escreva entre *asteriscos* pra deixar um pedaço colorido na roleta. Ex.: Você *(eu assisto)*</small>
   </details>
 </section>
 
@@ -309,11 +318,11 @@ const ROLETAS={
  sobremesa:{t:'Sobremesa',o:['Petit gâteau','Tiramisù','Sorvete','Dividir uma só','Pular e comer pipoca no filme']},
  musica:{t:'Música do carro',o:['Você escolhe','Eu escolho','A nossa música','Playlist aleatória','Karaokê sem vergonha']},
  filme:{t:'Filme da noite',o:['Romance','Comédia','Terror','Animação','Aquele que a gente sempre adia']},
- louca:{t:'Quem lava a louça',o:['Você','Eu','Os dois juntos','Ninguém, vamos pedir delivery']}};
+ louca:{t:'Quem lava a louça',o:['Você *(eu assisto)*','*Eu*','Os dois juntos *(na verdade sou eu de novo)*','Ninguém, vamos pedir delivery *(é uma boa)*']}};
 const COLS=['#c2415d','#f6dde3','#8e2c45','#f0a3b5','#5b1a2b','#e9c4cd'];
 const RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let AC=null;function tick(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f||1400;g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.05);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.05);}catch(e){}}
-function confetti(){if(RM)return;const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);const x=c.getContext('2d');
+function confetti(){const c=document.createElement('canvas');c.className='confetti';document.body.appendChild(c);const x=c.getContext('2d');
  c.width=innerWidth;c.height=innerHeight;const P=[...Array(140)].map(()=>({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*6+3,c:COLS[Math.floor(Math.random()*6)],a:Math.random()*6,h:Math.random()<.3}));
  let f=0;(function s(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;
   if(p.h){x.font=(p.r*3)+'px serif';x.fillText('♥',0,0);}else x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore();});if(++f<150)requestAnimationFrame(s);else c.remove();})();}
@@ -325,13 +334,20 @@ Wheel.prototype.draw=function(){const o=this.opts,n=Math.max(o.length,1),x=this.
   x.beginPath();x.moveTo(c,c);x.arc(c,c,r,a0,a1);x.closePath();x.fillStyle=COLS[i%6];x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
   if(this.win===i&&!this.busy){x.save();x.globalAlpha=.25+.2*Math.sin(performance.now()/150);x.fillStyle='#fff';x.fill();x.restore();}
   x.save();x.translate(c,c);x.rotate((a0+a1)/2);x.textAlign='right';x.textBaseline='middle';x.fillStyle=[0,2,4].includes(i%6)?'#fff':'#2b1d22';
-  x.font='700 26px Nunito Sans, system-ui, sans-serif';let t=o[i]||'';if(t.length>18)t=t.slice(0,17)+'…';x.fillText(t,r-22,0);x.restore();}
+  const base=[0,2,4].includes(i%6)?'#fff':'#2b1d22',hi=[0,2,4].includes(i%6)?'#ffd36b':'#b0122e';
+  const segs=String(o[i]||'').split('*').map((t,j)=>({t:t,h:j%2===1})).filter(z=>z.t.trim());
+  const F=(w,f)=>'800 '.slice(0,w?4:0)+(w?'':'700 ')+f+'px Nunito Sans, system-ui, sans-serif';
+  const width=(L,f)=>L.reduce((a,z)=>{x.font=F(z.h,f);return a+x.measureText(z.t).width;},0);
+  const fit=(L,max,min)=>{let f=max;while(width(L,f)>r-72&&f>min)f--;return f;};
+  let lines=[segs];if(fit(segs,26,13)<19&&segs.some(z=>z.h)&&segs.some(z=>!z.h)){lines=[segs.filter(z=>!z.h).map(z=>({t:z.t.trim(),h:false})),segs.filter(z=>z.h).map(z=>({t:z.t.trim(),h:true}))];}
+  x.textAlign='left';const fs=Math.min(...lines.map(L=>fit(L,26,11)));const lh=fs*1.15,y0=-(lines.length-1)*lh/2;
+  lines.forEach((L,li)=>{let px=r-22-width(L,fs);L.forEach(z=>{x.fillStyle=z.h?hi:base;x.font=F(z.h,fs);x.fillText(z.t,px,y0+li*lh);px+=x.measureText(z.t).width;});});x.restore();}
  x.beginPath();x.arc(c,c,38,0,2*Math.PI);x.fillStyle='#fff';x.fill();x.lineWidth=6;x.strokeStyle='#c2415d';x.stroke();
  x.fillStyle='#c2415d';x.font='34px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('♥',c,c+2);};
 Wheel.prototype.spin=function(done){const o=this.opts;if(this.busy||o.length<2)return;this.busy=true;this.win=-1;
  const n=o.length,win=Math.floor(Math.random()*n),seg=2*Math.PI/n,target=-(win*seg+seg/2)+(Math.random()-.5)*seg*.6,start=this.ang;
  const total=2*Math.PI*(5+Math.floor(Math.random()*3))+(((target-start)%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
- const dur=RM?10:5200,t0=performance.now();let last=Math.floor((start)/seg);const self=this;
+ const dur=5200,t0=performance.now();let last=Math.floor((start)/seg);const self=this;
  (function step(t){const k=Math.min(1,(t-t0)/dur);const e=k<.12?(k/.12)*(k/.12)*.05:.05+.95*(1-Math.pow(1-(k-.12)/.88,4));
   self.ang=start+total*e;const cur=Math.floor(self.ang/seg);if(cur!==last){last=cur;tick(1200+Math.random()*300);if(self.p){self.p.classList.remove('kick');void self.p.offsetWidth;self.p.classList.add('kick');}}
   self.draw();if(k<1)requestAnimationFrame(step);else{self.busy=false;self.win=win;tick(880);setTimeout(()=>tick(1320),120);confetti();
@@ -340,13 +356,24 @@ function applyRoulette(key,w){const R=ROLETAS[key];if(R.g&&R.m[w]){const v=R.m[w
  const el=document.querySelector('.pick[data-g="'+R.g+'"] [data-v="'+v+'"]');if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');}}}
 /* roleta de baixo */
 let rKey='jantar';const W=new Wheel(document.getElementById('wheel'),document.querySelector('.rwrap .rpointer'));
-function rLoad(){W.opts=ROLETAS[rKey].o.filter(Boolean);W.win=-1;W.draw();document.getElementById('ropts').value=ROLETAS[rKey].o.join('\n');}
+function rDraw(){W.opts=ROLETAS[rKey].o.map(x=>x.trim()).filter(Boolean);W.win=-1;W.draw();}
+function rRows(focusIdx){const box=document.getElementById('rrows');box.innerHTML='';
+ ROLETAS[rKey].o.forEach((v,i)=>{const row=document.createElement('div');row.className='row';
+  row.innerHTML='<span class="sw" style="background:'+COLS[i%6]+'"></span><input type="text" id="opt-'+rKey+'-'+i+'" aria-label="Opção '+(i+1)+'"><button type="button" class="del" aria-label="Remover">×</button>';
+  const inp=row.querySelector('input');inp.value=v;
+  inp.addEventListener('input',()=>{ROLETAS[rKey].o[i]=inp.value;rDraw();});
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();ROLETAS[rKey].o.splice(i+1,0,'');rRows(i+1);}
+   else if(e.key==='Backspace'&&inp.value===''&&ROLETAS[rKey].o.length>2){e.preventDefault();ROLETAS[rKey].o.splice(i,1);rRows(Math.max(0,i-1));rDraw();}});
+  row.querySelector('.del').addEventListener('click',()=>{if(ROLETAS[rKey].o.length<=2)return;ROLETAS[rKey].o.splice(i,1);rRows();rDraw();});
+  box.appendChild(row);});
+ if(focusIdx!=null){const f=box.querySelectorAll('input')[focusIdx];if(f)f.focus();}}
+function rLoad(){rDraw();rRows();}
 function rTabs(){document.getElementById('rtabs').innerHTML=Object.entries(ROLETAS).map(([k,v])=>'<button type="button" class="rtab'+(k===rKey?' on':'')+'" data-k="'+k+'">'+v.t+'</button>').join('');
  document.querySelectorAll('.rtab[data-k=aventura]').forEach(b=>b.hidden=!(typeof isOpen==='function'&&isOpen()));
  document.querySelectorAll('.rtab').forEach(b=>b.addEventListener('click',()=>{if(W.busy)return;rKey=b.dataset.k;document.getElementById('rres').textContent='';rTabs();rLoad();}));}
-document.getElementById('ropts').addEventListener('input',e=>{ROLETAS[rKey].o=e.target.value.split('\n').map(x=>x.trim()).filter(Boolean);rLoad();});
+document.getElementById('addopt').addEventListener('click',()=>{ROLETAS[rKey].o.push('');rRows(ROLETAS[rKey].o.length-1);});
 document.getElementById('spin').addEventListener('click',()=>{const res=document.getElementById('rres');res.classList.remove('show');res.textContent='Girando…';
- const b=document.getElementById('spin');b.disabled=true;W.spin(w=>{b.disabled=false;res.textContent='Deu: '+w+'!';void res.offsetWidth;res.classList.add('show');applyRoulette(rKey,w);});});
+ const b=document.getElementById('spin');b.disabled=true;W.spin(w=>{b.disabled=false;res.textContent='Deu: '+w.replace(/\*/g,'')+'!';void res.offsetWidth;res.classList.add('show');applyRoulette(rKey,w);});});
 rTabs();rLoad();
 /* atalho em cada escolha: modal */
 const modal=document.getElementById('rmodal');const MW=new Wheel(document.getElementById('mwheel'),modal.querySelector('.rpointer'));let mKey=null;
@@ -359,7 +386,7 @@ function closeModal(){modal.classList.remove('open');setTimeout(()=>{modal.hidde
 document.getElementById('mclose').addEventListener('click',closeModal);modal.addEventListener('click',e=>{if(e.target===modal)closeModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal();});
 document.getElementById('mspin').addEventListener('click',()=>{const b=document.getElementById('mspin');if(b.dataset.done){closeModal();return;}b.disabled=true;
- MW.spin(w=>{const r=document.getElementById('mres');r.textContent='Deu: '+w+'!';void r.offsetWidth;r.classList.add('show');applyRoulette(mKey,w);
+ MW.spin(w=>{const r=document.getElementById('mres');r.textContent='Deu: '+w.replace(/\*/g,'')+'!';void r.offsetWidth;r.classList.add('show');applyRoulette(mKey,w);
   b.disabled=false;b.textContent='Fechou! ♥';b.dataset.done=1;setTimeout(()=>{delete b.dataset.done;},50000);});});
 
 function lockTick(){const open=isOpen();document.getElementById('lock').hidden=open;document.getElementById('aventura').hidden=!open;
