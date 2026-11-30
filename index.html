@@ -380,7 +380,7 @@ const ROLETAS={
  sobremesa:{t:'Sobremesa',o:['Petit gâteau','Tiramisù','Sorvete','Dividir uma só','Pular e comer pipoca no filme']},
  musica:{t:'Música do carro',o:['Você escolhe','Eu escolho','A nossa música','Playlist aleatória','Karaokê sem vergonha']},
  filme:{t:'Filme da noite',o:['Romance','Comédia','Terror','Animação','Aquele que a gente sempre adia']},
- louca:{t:'Quem lava a louça',o:['Você *(eu assisto)*','*Eu*','Os dois juntos *(Eu novamente 🤣)*','Deixa pra amanhã *(Perigoso kkkk)*']}};
+ louca:{t:'Quem lava a louça',o:['Gatinha *(assiste)*','*Vidiiiinhaaa*','Os dois juntos *(Eu novamente 🤣)*','Deixa pra amanhã *(Perigoso kkkk)*']}};
 const COLS=['#c2415d','#f6dde3','#8e2c45','#f0a3b5','#5b1a2b','#e9c4cd'];
 const RM=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let AC=null;function tick(f){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f||1400;g.gain.setValueAtTime(.06,AC.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.05);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+.05);}catch(e){}}
